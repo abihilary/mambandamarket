@@ -131,11 +131,14 @@ class NotificationDetailScreen extends StatelessWidget {
             if (action != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                // At least 52, not exactly: a long action label at a large
+                // font size wraps, and a fixed height clipped it.
                 child: SizedBox(
                   width: double.infinity,
-                  height: 52,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       backgroundColor: tokens.accentFill,
                       foregroundColor: tokens.onAccentFill,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

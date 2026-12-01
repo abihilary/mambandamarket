@@ -31,7 +31,10 @@ class CategoryBar extends StatelessWidget {
     final tokens = context.tokens;
 
     return SizedBox(
-      height: 97,
+      // 75 for the pill, gap, padding and a little slack, plus two lines of
+      // the 11/1.1 label at whatever font size the phone is set to. A fixed 97
+      // fitted those lines only at 100%: at 130% the second one overflowed.
+      height: 75 + MediaQuery.textScalerOf(context).scale(11 * 1.1 * 2),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(), // Smooth mobile scroll physics

@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../Components/safe_bottom.dart';
+
 /// Width breakpoints. Below [medium] the app is the phone layout exactly as it
 /// ships on Android; the web build is the only place the wider ones are seen
 /// in practice, though a tablet or a foldable gets them too.
@@ -140,7 +142,12 @@ class Tappable extends StatelessWidget {
 /// Bottom padding the end of a tab's scrollable needs to clear the shell's
 /// chrome: the bottom bar and the publish disc on a phone, nothing but a margin
 /// beside the sidebar.
+///
+/// [systemBarInset], not `MediaQuery.viewPaddingOf`: every caller is a tab
+/// inside the shell's Scaffold, where viewPadding reads 0, so the old sum came
+/// to a flat 96 and the last row stayed under the bar on a phone with
+/// three-button navigation.
 double shellBottomClearance(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= Breakpoints.wide
         ? 24
-        : MediaQuery.viewPaddingOf(context).bottom + 96;
+        : systemBarInset(context) + 96;
