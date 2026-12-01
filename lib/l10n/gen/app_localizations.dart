@@ -7135,6 +7135,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This company has not listed a phone number yet. Track the delivery or write to us here.'**
   String get chatCourierNoContact;
+
+  /// No description provided for @boostSponsored.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get boostSponsored;
+
+  /// No description provided for @homeFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get homeFeatured;
+
+  /// No description provided for @coinsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get coinsTitle;
+
+  /// No description provided for @coinsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins'**
+  String coinsCount(Object count);
+
+  /// No description provided for @coinsCardHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For boosts. Coins don\'t cash out.'**
+  String get coinsCardHelp;
+
+  /// No description provided for @coinsTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get coinsTopUp;
+
+  /// No description provided for @coinsBoostListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost a listing'**
+  String get coinsBoostListing;
+
+  /// No description provided for @coinsMyBoosts.
+  ///
+  /// In en, this message translates to:
+  /// **'My boosts ({count})'**
+  String coinsMyBoosts(Object count);
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get earningsTitle;
+
+  /// No description provided for @earningsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'From referrals and sales. Withdraw to MoMo from {amount}.'**
+  String earningsHelp(String amount);
+
+  /// No description provided for @earningsToCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into coins'**
+  String get earningsToCoins;
+
+  /// No description provided for @walletRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get walletRecent;
+
+  /// No description provided for @coinsEntryTopup.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up'**
+  String get coinsEntryTopup;
+
+  /// No description provided for @coinsEntryBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost'**
+  String get coinsEntryBoost;
+
+  /// No description provided for @coinsEntryRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused boost days returned'**
+  String get coinsEntryRefund;
+
+  /// No description provided for @coinsEntryConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'From your earnings'**
+  String get coinsEntryConvert;
+
+  /// No description provided for @coinsEntryBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus from Mambanda'**
+  String get coinsEntryBonus;
+
+  /// No description provided for @coinsEntryAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get coinsEntryAdjust;
+
+  /// No description provided for @earningsEntryConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned into coins'**
+  String get earningsEntryConvert;
+
+  /// No description provided for @convertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn earnings into coins'**
+  String get convertTitle;
+
+  /// No description provided for @convertHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {percent}% more coins than buying them. This can\'t be undone, and coins don\'t cash out.'**
+  String convertHelp(String percent);
+
+  /// No description provided for @convertAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings to convert'**
+  String get convertAmount;
+
+  /// No description provided for @convertPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {count} coins'**
+  String convertPreview(Object count);
+
+  /// No description provided for @convertSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn into {count} coins'**
+  String convertSubmit(Object count);
+
+  /// No description provided for @convertDone.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} coins added'**
+  String convertDone(Object count);
+
+  /// No description provided for @convertErrorMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least {amount}'**
+  String convertErrorMinimum(String amount);
+
+  /// No description provided for @topUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up coins'**
+  String get topUpTitle;
+
+  /// No description provided for @topUpPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a pack. Bigger packs come with bonus coins.'**
+  String get topUpPick;
+
+  /// No description provided for @topUpBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} bonus'**
+  String topUpBonus(Object count);
+
+  /// No description provided for @topUpPayWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get topUpPayWith;
+
+  /// No description provided for @topUpNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number to charge'**
+  String get topUpNumber;
+
+  /// No description provided for @topUpPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String topUpPay(String amount);
+
+  /// No description provided for @topUpOrangeSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get topUpOrangeSoon;
+
+  /// No description provided for @topUpApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve on your phone'**
+  String get topUpApproveTitle;
+
+  /// No description provided for @topUpApproveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial *126# or open the {method} prompt and enter your PIN. We add the coins the moment the payment clears.'**
+  String topUpApproveBody(String method);
+
+  /// No description provided for @topUpLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this screen: the coins arrive either way.'**
+  String get topUpLeave;
+
+  /// No description provided for @topUpDone.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} coins'**
+  String topUpDone(Object count);
+
+  /// No description provided for @topUpReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {receipt} is in your notifications.'**
+  String topUpReceipt(String receipt);
+
+  /// No description provided for @topUpSandbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode: no money was taken.'**
+  String get topUpSandbox;
+
+  /// No description provided for @topUpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through'**
+  String get topUpFailed;
+
+  /// No description provided for @topUpTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get topUpTryAgain;
+
+  /// No description provided for @topUpBackToWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to wallet'**
+  String get topUpBackToWallet;
+
+  /// No description provided for @topUpErrorNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid MTN MoMo number'**
+  String get topUpErrorNumber;
+
+  /// No description provided for @boostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost a listing'**
+  String get boostTitle;
+
+  /// No description provided for @boostChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get boostChange;
+
+  /// No description provided for @boostPickListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of your live listings'**
+  String get boostPickListing;
+
+  /// No description provided for @boostNoListings.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no live listing to boost yet.'**
+  String get boostNoListings;
+
+  /// No description provided for @boostWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should it show?'**
+  String get boostWhere;
+
+  /// No description provided for @boostKindTopSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of search'**
+  String get boostKindTopSearch;
+
+  /// No description provided for @boostKindTopSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'First in results for its category and searches'**
+  String get boostKindTopSearchDesc;
+
+  /// No description provided for @boostKindHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home feature'**
+  String get boostKindHome;
+
+  /// No description provided for @boostKindHomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Featured row on the home screen'**
+  String get boostKindHomeDesc;
+
+  /// No description provided for @boostKindHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get boostKindHighlight;
+
+  /// No description provided for @boostKindHighlightDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime border and badge wherever it appears'**
+  String get boostKindHighlightDesc;
+
+  /// No description provided for @boostPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins/day'**
+  String boostPerDay(Object count);
+
+  /// No description provided for @boostHowLong.
+  ///
+  /// In en, this message translates to:
+  /// **'How long?'**
+  String get boostHowLong;
+
+  /// No description provided for @boostDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String boostDays(int count);
+
+  /// No description provided for @boostEstViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated extra views'**
+  String get boostEstViews;
+
+  /// No description provided for @boostShownTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to'**
+  String get boostShownTo;
+
+  /// No description provided for @boostShownToCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers in {city}'**
+  String boostShownToCity(String city);
+
+  /// No description provided for @boostShownToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers everywhere'**
+  String get boostShownToAll;
+
+  /// No description provided for @boostCoinsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins after'**
+  String get boostCoinsAfter;
+
+  /// No description provided for @boostShortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'short by {count}'**
+  String boostShortBy(Object count);
+
+  /// No description provided for @boostFinePrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosted listings carry a small \"Sponsored\" tag. If the listing is removed or rejected, unused days come back as coins.'**
+  String get boostFinePrint;
+
+  /// No description provided for @boostBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost for {count} coins'**
+  String boostBuy(Object count);
+
+  /// No description provided for @boostNeedTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need {count} coins · Top up'**
+  String boostNeedTopUp(Object count);
+
+  /// No description provided for @boostExtends.
+  ///
+  /// In en, this message translates to:
+  /// **'Already boosted: this adds days to it.'**
+  String get boostExtends;
+
+  /// No description provided for @boostResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost results'**
+  String get boostResultsTitle;
+
+  /// No description provided for @boostStateLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get boostStateLive;
+
+  /// No description provided for @boostStatePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · days kept'**
+  String get boostStatePaused;
+
+  /// No description provided for @boostStateEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get boostStateEnded;
+
+  /// No description provided for @boostDayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String boostDayOf(int day, int total);
+
+  /// No description provided for @boostEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'ends {date}'**
+  String boostEndsOn(String date);
+
+  /// No description provided for @boostStatViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get boostStatViews;
+
+  /// No description provided for @boostStatChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get boostStatChats;
+
+  /// No description provided for @boostStatOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get boostStatOrders;
+
+  /// No description provided for @boostVsUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'{times}× usual'**
+  String boostVsUsual(String times);
+
+  /// No description provided for @boostViewsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Views per day'**
+  String get boostViewsPerDay;
+
+  /// No description provided for @boostViewsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime = boosted days. Views are real people only; bots are not counted.'**
+  String get boostViewsNote;
+
+  /// No description provided for @boostPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get boostPause;
+
+  /// No description provided for @boostResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get boostResume;
+
+  /// No description provided for @boostExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend'**
+  String get boostExtend;
+
+  /// No description provided for @boostExtendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add days'**
+  String get boostExtendTitle;
+
+  /// No description provided for @boostRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coins refunded'**
+  String boostRefunded(Object count);
+
+  /// No description provided for @boostUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Boosts are not available yet.'**
+  String get boostUnavailable;
+
+  /// No description provided for @boostListingInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a listing that is live can be boosted.'**
+  String get boostListingInactive;
+
+  /// No description provided for @boostEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This boost has ended.'**
+  String get boostEnded;
+
+  /// No description provided for @boostNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No boosts yet. Boost a listing to show it to more buyers.'**
+  String get boostNone;
+
+  /// No description provided for @sellerDashBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost'**
+  String get sellerDashBoost;
 }
 
 class _AppLocalizationsDelegate

@@ -487,6 +487,8 @@ class _Shop extends StatelessWidget {
                     priceTail: card.priceTail,
                     specLine: card.specLine,
                     badge: card.badge,
+                    sponsored: item.sponsored,
+                    highlighted: item.highlighted,
                     location: item.city,
                     onTap: () => onOpen(item),
                   );

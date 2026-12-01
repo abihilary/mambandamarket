@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../Components/safe_bottom.dart';
 import '../api/api_client.dart';
 import '../api/auth_service.dart';
+import '../api/coins.dart';
 import '../api/models.dart';
+import '../api/remote_config.dart';
 import '../api/user_wallet.dart';
 import '../l10n/l10n.dart';
+import 'BoostResultsScreen.dart';
+import 'BoostScreen.dart';
+import 'TopUpScreen.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 import '../theme/breakpoints.dart';
@@ -24,6 +29,11 @@ class WalletScreen extends StatefulWidget {
 
 class _WalletScreenState extends State<WalletScreen> {
   PersonalWalletSummary? _summary;
+
+  /// The coins pocket, only when the server has coins switched on. Null keeps
+  /// this screen exactly as it was before coins existed.
+  CoinWallet? _coins;
+  List<ListingBoost> _boosts = const [];
   bool _loading = true;
   bool _failed = false;
 
@@ -36,9 +46,12 @@ class _WalletScreenState extends State<WalletScreen> {
   Future<void> _load() async {
     try {
       final s = await UserWalletRepository.instance.summary();
+      final coins = await _loadCoins();
       if (!mounted) return;
       setState(() {
         _summary = s;
+        _coins = coins?.wallet;
+        _boosts = coins?.boosts ?? const [];
         _loading = false;
         _failed = false;
       });
@@ -63,6 +76,79 @@ class _WalletScreenState extends State<WalletScreen> {
     }
   }
 
+  /// Coins never block the earnings view: an old server or a hiccup just
+  /// leaves the coins card off.
+  Future<({CoinWallet wallet, List<ListingBoost> boosts})?> _loadCoins() async {
+    if (!RemoteConfig.instance.coinsEnabled) return null;
+    try {
+      final w = await CoinsRepository.instance.wallet();
+      if (!w.enabled) return null;
+      final b = await CoinsRepository.instance.boosts().catchError((_) => <ListingBoost>[]);
+      return (wallet: w, boosts: b);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _coinLabel(String kind) {
+    final l10n = context.l10n;
+    return switch (kind) {
+      'topup' => l10n.coinsEntryTopup,
+      'boost_spend' => l10n.coinsEntryBoost,
+      'refund' => l10n.coinsEntryRefund,
+      'convert' => l10n.coinsEntryConvert,
+      'bonus' => l10n.coinsEntryBonus,
+      _ => l10n.coinsEntryAdjust,
+    };
+  }
+
+  Future<void> _reload() async {
+    setState(() => _loading = true);
+    await _load();
+  }
+
+  Future<void> _topUp() async {
+    final ok = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const TopUpScreen()),
+    );
+    if (ok == true && mounted) await _reload();
+  }
+
+  Future<void> _boost() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const BoostScreen()),
+    );
+    if (mounted) await _reload();
+  }
+
+  Future<void> _openBoost(ListingBoost b) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => BoostResultsScreen(boostId: b.id)),
+    );
+    if (mounted) await _reload();
+  }
+
+  Future<void> _convert(CoinWallet w) async {
+    final got = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ConvertSheet(wallet: w),
+    );
+    if (got != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.convertDone(got)),
+          backgroundColor: AppColors.success,
+        ),
+      );
+      await _reload();
+    }
+  }
+
   String _entryLabel(String kind) {
     final l10n = context.l10n;
     return switch (kind) {
@@ -71,6 +157,7 @@ class _WalletScreenState extends State<WalletScreen> {
       'referral_commission' => l10n.walletEntryCommission,
       'withdrawal' => l10n.walletEntryWithdrawal,
       'withdrawal_reversal' => l10n.walletEntryReversal,
+      'convert_to_coins' => l10n.earningsEntryConvert,
       _ => l10n.walletEntryAdjustment,
     };
   }
@@ -136,6 +223,14 @@ class _WalletScreenState extends State<WalletScreen> {
                       ),
                     ),
                   ] else ...[
+                    if (_coins != null) ...[
+                      _CoinsCard(
+                        wallet: _coins!,
+                        onTopUp: _topUp,
+                        onBoost: _boost,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     // Balance.
                     Container(
                       padding: const EdgeInsets.all(20),
@@ -147,7 +242,9 @@ class _WalletScreenState extends State<WalletScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.walletBalance,
+                            _coins != null
+                                ? l10n.earningsTitle
+                                : l10n.walletBalance,
                             style: TextStyle(
                               color: tokens.onAccentFill.withValues(
                                 alpha: 0.75,
@@ -181,6 +278,29 @@ class _WalletScreenState extends State<WalletScreen> {
                               child: Text(l10n.walletWithdraw),
                             ),
                           ),
+                          if (_coins != null &&
+                              _coins!.config.coinsFor(s.balanceCents) > 0) ...[
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: tokens.onAccentFill,
+                                  side: BorderSide(
+                                    color: tokens.onAccentFill.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                                onPressed: () => _convert(_coins!),
+                                icon: const Icon(Icons.bolt, size: 18),
+                                label: Text(l10n.earningsToCoins),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Text(
                             l10n.walletMinimum(
@@ -209,6 +329,92 @@ class _WalletScreenState extends State<WalletScreen> {
                         height: 1.4,
                       ),
                     ),
+
+                    if (_coins != null) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.coinsMyBoosts(
+                          _boosts.where((b) => b.state != 'ended').length,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (_boosts.isEmpty)
+                        Text(
+                          l10n.boostNone,
+                          style: TextStyle(color: cs.onSurfaceVariant),
+                        )
+                      else
+                        for (final b in _boosts.take(5))
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            onTap: () => _openBoost(b),
+                            leading: Icon(
+                              b.state == 'live'
+                                  ? Icons.bolt
+                                  : b.state == 'paused'
+                                  ? Icons.pause_circle_outline
+                                  : Icons.history,
+                              color: b.state == 'live'
+                                  ? AppColors.success
+                                  : cs.onSurfaceVariant,
+                            ),
+                            title: Text(
+                              b.listingTitle ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              '${switch (b.kind) {
+                                'home_feature' => l10n.boostKindHome,
+                                'highlight' => l10n.boostKindHighlight,
+                                _ => l10n.boostKindTopSearch,
+                              }} · ${switch (b.state) {
+                                'live' => l10n.boostStateLive,
+                                'paused' => l10n.boostStatePaused,
+                                _ => l10n.boostStateEnded,
+                              }}',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                          ),
+                      if (_coins!.activity.any((a) => a.isCoins)) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          '${l10n.walletRecent} · ${l10n.coinsTitle}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final a in _coins!.activity
+                            .where((a) => a.isCoins)
+                            .take(10))
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(_coinLabel(a.kind)),
+                            subtitle: a.createdAt == null
+                                ? null
+                                : Text(
+                                    MaterialLocalizations.of(
+                                      context,
+                                    ).formatMediumDate(a.createdAt!.toLocal()),
+                                  ),
+                            trailing: Text(
+                              '${a.amount >= 0 ? '+' : '−'}${l10n.coinsCount(a.amount.abs())}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: a.amount >= 0
+                                    ? AppColors.success
+                                    : cs.onSurface,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
 
                     if (s.withdrawals.isNotEmpty) ...[
                       const SizedBox(height: 24),
@@ -454,6 +660,225 @@ class _WithdrawSheetState extends State<_WithdrawSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The coins pocket: spend-only, never cashed out.
+class _CoinsCard extends StatelessWidget {
+  final CoinWallet wallet;
+  final VoidCallback onTopUp;
+  final VoidCallback onBoost;
+  const _CoinsCard({
+    required this.wallet,
+    required this.onTopUp,
+    required this.onBoost,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: AppColors.lime,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.bolt, size: 18, color: AppColors.onLime),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                l10n.coinsTitle,
+                style: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.coinsCount(wallet.coins),
+            style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.coinsCardHelp,
+            style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  onPressed: onTopUp,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(l10n.coinsTopUp),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onBoost,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(l10n.coinsBoostListing),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Earnings → coins at the bonus rate. One way only.
+class _ConvertSheet extends StatefulWidget {
+  final CoinWallet wallet;
+  const _ConvertSheet({required this.wallet});
+
+  @override
+  State<_ConvertSheet> createState() => _ConvertSheetState();
+}
+
+class _ConvertSheetState extends State<_ConvertSheet> {
+  late final TextEditingController _amount = TextEditingController(
+    text: widget.wallet.earningsCents.toString(),
+  );
+
+  /// One key per sheet, so a double tap or a retry converts once.
+  final String _key = 'cv-${DateTime.now().microsecondsSinceEpoch}';
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  int get _cents => int.tryParse(_amount.text.trim()) ?? 0;
+
+  Future<void> _send() async {
+    final l10n = context.l10n;
+    final cfg = widget.wallet.config;
+    final cents = _cents;
+    if (cfg.coinsFor(cents) <= 0) {
+      setState(
+        () => _error = l10n.convertErrorMinimum(formatPrice(cfg.coinValueCents)),
+      );
+      return;
+    }
+    if (cents > widget.wallet.earningsCents) {
+      setState(() => _error = l10n.walletErrorBalance);
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      final r = await CoinsRepository.instance.convert(
+        amountCents: cents,
+        key: _key,
+      );
+      if (mounted) Navigator.pop(context, r.coins);
+    } on ApiException catch (e) {
+      setState(() {
+        _sending = false;
+        _error = e.code == 'insufficient_balance'
+            ? l10n.walletErrorBalance
+            : e.message;
+      });
+    } catch (_) {
+      setState(() {
+        _sending = false;
+        _error = l10n.walletErrorGeneric;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cfg = widget.wallet.config;
+    final coins = cfg.coinsFor(_cents);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        safeBottom(context) + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.convertTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.convertHelp('${cfg.convertBonusPercent}'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _amount,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              labelText: l10n.convertAmount,
+              suffixText: 'FCFA',
+              helperText: l10n.convertPreview(coins),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _sending || coins <= 0 ? null : _send,
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: _sending
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.convertSubmit(coins)),
+          ),
+        ],
       ),
     );
   }

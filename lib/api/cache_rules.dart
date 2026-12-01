@@ -182,6 +182,10 @@ abstract final class CacheRules {
     // Money reads are never saved.
     ('POST', RegExp(r'^/payouts$'), WriteRule('payout', (_, _) {})),
     ('POST', RegExp(r'^/me/wallet/withdrawals$'), WriteRule('withdrawal', (_, _) {})),
+    // Coins: top-ups, conversion and boosts. Coin reads are never saved, and a
+    // boost only changes how listings rank, not what any saved listing says.
+    ('POST', RegExp(r'^/me/coins/(topups|convert|boosts)$'), WriteRule('coins', (_, _) {})),
+    ('POST', RegExp(r'^/me/coins/boosts/[^/]+/(pause|resume|extend)$'), WriteRule('boost action', (_, _) {})),
     ('POST', RegExp(r'^/shipping-requests$'), WriteRule('shipping create', (e, _) {
       _drop(_uids(e), exact: ['/shipping-requests']);
       _stale(_uids(e), exact: ['/conversations']);

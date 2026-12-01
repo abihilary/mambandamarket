@@ -135,6 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
   List<String> _recents = [];
 
   final List<Listing> _results = [];
+  int _nextOffset = 0;
 
   /// Sellers matching the typed words, shown above the items. They follow the
   /// text only: a price or condition filter says nothing about a shop.
@@ -277,12 +278,18 @@ class _SearchScreenState extends State<SearchScreen> {
         // narrowing it.
         sort: _filters.sort,
         limit: _pageSize,
-        offset: more ? _results.length : 0,
+        // The server pages the organic rows; sponsored ones ride on top of
+        // page one, so the count on screen is not the offset.
+        offset: more ? _nextOffset : 0,
       );
       if (!mounted || id != _requestId) return;
       setState(() {
         if (!more) _results.clear();
-        _results.addAll(items);
+        // A sponsored listing sits on top of page one and may come round
+        // again organically further down; show it once.
+        final seen = {for (final r in _results) r.id};
+        _results.addAll(items.where((i) => seen.add(i.id)));
+        _nextOffset = (more ? _nextOffset : 0) + _pageSize;
         _exhausted = items.length < _pageSize;
         _loading = false;
         _loadingMore = false;
@@ -521,6 +528,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       priceTail: card.priceTail,
                       specLine: card.specLine,
                       badge: card.badge,
+                      sponsored: item.sponsored,
+                      highlighted: item.highlighted,
                       location: item.city,
                       distanceMeters: item.distanceMeters,
                       isFavorite: favIds.contains(item.id),

@@ -231,7 +231,16 @@ class Listing {
     this.sellerCity,
     this.sellerCreatedAt,
     this.sellerActiveListings,
+    this.sponsored = false,
+    this.highlighted = false,
   });
+
+  /// Placed at the top of a search page by a paid Top-of-search boost, or in
+  /// the home Featured row. Says "Sponsored" on the card (0097).
+  final bool sponsored;
+
+  /// A live Highlight boost: a lime outline and badge wherever it shows.
+  final bool highlighted;
 
   bool get isSold => status == 'sold';
   bool get inStock => quantity > 0;
@@ -369,6 +378,9 @@ class Listing {
       sellerCity: _orElse(sellerCity, saved.sellerCity),
       sellerCreatedAt: sellerCreatedAt ?? saved.sellerCreatedAt,
       sellerActiveListings: sellerActiveListings ?? saved.sellerActiveListings,
+      // The card's own: whether it is sponsored is about where it was shown.
+      sponsored: sponsored,
+      highlighted: highlighted,
     );
   }
 
@@ -453,6 +465,9 @@ class Listing {
       sellerCity: seller?['city']?.toString(),
       sellerCreatedAt: DateTime.tryParse(seller?['created_at']?.toString() ?? ''),
       sellerActiveListings: activeListings == null ? null : _asInt(activeListings),
+      // Absent on older servers and on every non-search response: plain cards.
+      sponsored: json['sponsored'] == true,
+      highlighted: json['highlighted'] == true,
     );
   }
 }

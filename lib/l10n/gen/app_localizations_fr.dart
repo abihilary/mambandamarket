@@ -4140,4 +4140,333 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatCourierNoContact =>
       'Cette société n\'a pas encore indiqué de numéro. Suivez la livraison ou écrivez-nous ici.';
+
+  @override
+  String get boostSponsored => 'Sponsorisé';
+
+  @override
+  String get homeFeatured => 'À la une';
+
+  @override
+  String get coinsTitle => 'Pièces';
+
+  @override
+  String coinsCount(Object count) {
+    return '$count pièces';
+  }
+
+  @override
+  String get coinsCardHelp =>
+      'Pour les boosts. Les pièces ne s\'encaissent pas.';
+
+  @override
+  String get coinsTopUp => 'Recharger';
+
+  @override
+  String get coinsBoostListing => 'Booster une annonce';
+
+  @override
+  String coinsMyBoosts(Object count) {
+    return 'Mes boosts ($count)';
+  }
+
+  @override
+  String get earningsTitle => 'Gains';
+
+  @override
+  String earningsHelp(String amount) {
+    return 'Parrainages et ventes. Retrait MoMo dès $amount.';
+  }
+
+  @override
+  String get earningsToCoins => 'Convertir en pièces';
+
+  @override
+  String get walletRecent => 'Récent';
+
+  @override
+  String get coinsEntryTopup => 'Recharge';
+
+  @override
+  String get coinsEntryBoost => 'Boost';
+
+  @override
+  String get coinsEntryRefund => 'Jours de boost non utilisés rendus';
+
+  @override
+  String get coinsEntryConvert => 'Depuis vos gains';
+
+  @override
+  String get coinsEntryBonus => 'Bonus de Mambanda';
+
+  @override
+  String get coinsEntryAdjust => 'Correction';
+
+  @override
+  String get earningsEntryConvert => 'Converti en pièces';
+
+  @override
+  String get convertTitle => 'Convertir vos gains en pièces';
+
+  @override
+  String convertHelp(String percent) {
+    return 'Vous recevez $percent % de pièces en plus qu\'en les achetant. C\'est définitif, et les pièces ne s\'encaissent pas.';
+  }
+
+  @override
+  String get convertAmount => 'Gains à convertir';
+
+  @override
+  String convertPreview(Object count) {
+    return 'Vous recevez $count pièces';
+  }
+
+  @override
+  String convertSubmit(Object count) {
+    return 'Convertir en $count pièces';
+  }
+
+  @override
+  String convertDone(Object count) {
+    return '+$count pièces ajoutées';
+  }
+
+  @override
+  String convertErrorMinimum(String amount) {
+    return 'Saisissez au moins $amount';
+  }
+
+  @override
+  String get topUpTitle => 'Recharger des pièces';
+
+  @override
+  String get topUpPick =>
+      'Choisissez un pack. Les plus grands ont des pièces en bonus.';
+
+  @override
+  String topUpBonus(Object count) {
+    return '+$count en bonus';
+  }
+
+  @override
+  String get topUpPayWith => 'Payer avec';
+
+  @override
+  String get topUpNumber => 'Numéro à débiter';
+
+  @override
+  String topUpPay(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get topUpOrangeSoon => 'Bientôt';
+
+  @override
+  String get topUpApproveTitle => 'Validez sur votre téléphone';
+
+  @override
+  String topUpApproveBody(String method) {
+    return 'Composez *126# ou ouvrez la demande $method et saisissez votre code. Les pièces arrivent dès que le paiement passe.';
+  }
+
+  @override
+  String get topUpLeave =>
+      'Vous pouvez quitter cet écran : les pièces arriveront quand même.';
+
+  @override
+  String topUpDone(Object count) {
+    return '+$count pièces';
+  }
+
+  @override
+  String topUpReceipt(String receipt) {
+    return 'Le reçu $receipt est dans vos notifications.';
+  }
+
+  @override
+  String get topUpSandbox => 'Mode test : aucun argent n\'a été débité.';
+
+  @override
+  String get topUpFailed => 'Le paiement n\'est pas passé';
+
+  @override
+  String get topUpTryAgain => 'Réessayer';
+
+  @override
+  String get topUpBackToWallet => 'Retour au portefeuille';
+
+  @override
+  String get topUpErrorNumber => 'Saisissez un numéro MTN MoMo valide';
+
+  @override
+  String get boostTitle => 'Booster une annonce';
+
+  @override
+  String get boostChange => 'Changer';
+
+  @override
+  String get boostPickListing => 'Choisissez une de vos annonces en ligne';
+
+  @override
+  String get boostNoListings =>
+      'Vous n\'avez pas encore d\'annonce en ligne à booster.';
+
+  @override
+  String get boostWhere => 'Où doit-elle apparaître ?';
+
+  @override
+  String get boostKindTopSearch => 'En tête de recherche';
+
+  @override
+  String get boostKindTopSearchDesc =>
+      'En premier dans sa catégorie et les recherches';
+
+  @override
+  String get boostKindHome => 'À la une de l\'accueil';
+
+  @override
+  String get boostKindHomeDesc => 'Dans la rangée « À la une » de l\'accueil';
+
+  @override
+  String get boostKindHighlight => 'Mise en avant';
+
+  @override
+  String get boostKindHighlightDesc =>
+      'Bordure et badge citron partout où elle apparaît';
+
+  @override
+  String boostPerDay(Object count) {
+    return '$count pièces/jour';
+  }
+
+  @override
+  String get boostHowLong => 'Combien de temps ?';
+
+  @override
+  String boostDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boostEstViews => 'Vues supplémentaires estimées';
+
+  @override
+  String get boostShownTo => 'Montrée à';
+
+  @override
+  String boostShownToCity(String city) {
+    return 'Acheteurs à $city';
+  }
+
+  @override
+  String get boostShownToAll => 'Tous les acheteurs';
+
+  @override
+  String get boostCoinsAfter => 'Vos pièces après';
+
+  @override
+  String boostShortBy(Object count) {
+    return 'il manque $count';
+  }
+
+  @override
+  String get boostFinePrint =>
+      'Les annonces boostées portent une petite mention « Sponsorisé ». Si l\'annonce est retirée ou refusée, les jours non utilisés reviennent en pièces.';
+
+  @override
+  String boostBuy(Object count) {
+    return 'Booster pour $count pièces';
+  }
+
+  @override
+  String boostNeedTopUp(Object count) {
+    return 'Il faut $count pièces · Recharger';
+  }
+
+  @override
+  String get boostExtends => 'Déjà boostée : cela ajoute des jours.';
+
+  @override
+  String get boostResultsTitle => 'Résultats du boost';
+
+  @override
+  String get boostStateLive => 'En cours';
+
+  @override
+  String get boostStatePaused => 'En pause · jours conservés';
+
+  @override
+  String get boostStateEnded => 'Terminé';
+
+  @override
+  String boostDayOf(int day, int total) {
+    return 'Jour $day sur $total';
+  }
+
+  @override
+  String boostEndsOn(String date) {
+    return 'fin le $date';
+  }
+
+  @override
+  String get boostStatViews => 'Vues';
+
+  @override
+  String get boostStatChats => 'Discussions';
+
+  @override
+  String get boostStatOrders => 'Commandes';
+
+  @override
+  String boostVsUsual(String times) {
+    return '$times× la normale';
+  }
+
+  @override
+  String get boostViewsPerDay => 'Vues par jour';
+
+  @override
+  String get boostViewsNote =>
+      'Citron = jours boostés. Seules les vraies personnes comptent, pas les robots.';
+
+  @override
+  String get boostPause => 'Pause';
+
+  @override
+  String get boostResume => 'Reprendre';
+
+  @override
+  String get boostExtend => 'Prolonger';
+
+  @override
+  String get boostExtendTitle => 'Ajouter des jours';
+
+  @override
+  String boostRefunded(Object count) {
+    return '$count pièces remboursées';
+  }
+
+  @override
+  String get boostUnavailable => 'Les boosts ne sont pas encore disponibles.';
+
+  @override
+  String get boostListingInactive =>
+      'Seule une annonce en ligne peut être boostée.';
+
+  @override
+  String get boostEnded => 'Ce boost est terminé.';
+
+  @override
+  String get boostNone =>
+      'Aucun boost pour l\'instant. Boostez une annonce pour la montrer à plus d\'acheteurs.';
+
+  @override
+  String get sellerDashBoost => 'Booster';
 }

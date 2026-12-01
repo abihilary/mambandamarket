@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../Screens/EditProfileScreen.dart';
+import '../Screens/BoostScreen.dart';
 import '../Screens/PublicProfileScreen.dart';
 import '../api/api_client.dart';
 import '../api/auth_service.dart';
@@ -9,6 +10,7 @@ import '../api/models.dart' as api;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/location_service.dart';
+import '../api/remote_config.dart';
 import '../api/repositories.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -69,6 +71,8 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen>
   }
 
   Map<String, dynamic> _fromListing(api.Listing l) => {
+    // The listing itself, for screens that take one (Boost).
+    'listing': l,
     'id': l.id,
     'title': l.title,
     'description': l.description,
@@ -239,6 +243,15 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen>
   /// item showed an empty onboarding page and no way back to the item. The
   /// create screen has always doubled as the editor; it is what the business
   /// dashboard calls.
+  Future<void> _boostItem(Map<String, dynamic> item) async {
+    final listing = item['listing'];
+    if (listing is! api.Listing) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => BoostScreen(listing: listing)),
+    );
+  }
+
   Future<void> _editItem(Map<String, dynamic> item) async {
     final l10n = context.l10n;
     final updated = await Navigator.push(
@@ -1165,11 +1178,19 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen>
                       _markItemAsSold(item);
                     } else if (value == 'edit') {
                       _editItem(item);
+                    } else if (value == 'boost') {
+                      _boostItem(item);
                     } else if (value == 'delete') {
                       _deleteItem(item, true);
                     }
                   },
                   itemBuilder: (context) => [
+                    if (RemoteConfig.instance.coinsEnabled &&
+                        item['listing'] is api.Listing)
+                      PopupMenuItem(
+                        value: 'boost',
+                        child: Text(context.l10n.sellerDashBoost),
+                      ),
                     PopupMenuItem(
                       value: 'mark_sold',
                       child: Text(context.l10n.sellerDashMarkAsSold),

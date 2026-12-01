@@ -52,6 +52,9 @@ void main() {
         ('POST', '/payouts'), ('POST', '/reports'), ('POST', '/support'), ('POST', '/support/thread'),
         ('POST', '/shipping-requests'), ('POST', '/shipping-requests/x1/accept'),
         ('POST', '/devices'), ('DELETE', '/devices/x1'),
+        ('POST', '/me/coins/topups'), ('POST', '/me/coins/convert'), ('POST', '/me/coins/boosts'),
+        ('POST', '/me/coins/boosts/x1/pause'), ('POST', '/me/coins/boosts/x1/resume'),
+        ('POST', '/me/coins/boosts/x1/extend'),
       ];
       final found = scan();
       for (final (method, path) in inventory) {
