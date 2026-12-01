@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../Screens/SalesScreen.dart';
+
 import '../Components/order_status_chip.dart';
 import '../api/api_client.dart';
 import '../api/auth_service.dart';
@@ -7,7 +9,6 @@ import '../api/models.dart' as api;
 import '../api/repositories.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
-import '../Components/safe_bottom.dart';
 import '../theme/breakpoints.dart';
 
 /// Label for a ledger movement. Unknown kinds fall back to a neutral
@@ -288,47 +289,31 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen>
     }
   }
 
+  /// Sales and withdrawals live on their own screen (Available / Held, the
+  /// per-order breakdown, and Withdraw to MoMo with its fee and rules).
   Future<void> _requestPayout() async {
-    final l10n = context.l10n;
-    final wallet = _wallet;
-    if (wallet == null) return;
-
-    final request = await showModalBottomSheet<_PayoutRequest>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _PayoutSheet(wallet: wallet),
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SalesScreen()),
     );
-    if (request == null || !mounted) return;
+    if (!mounted) return;
+    await Future.wait([_loadWallet(), _loadPayouts()]);
+  }
 
+  Future<void> _cashReceived(api.Order order) async {
+    final l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await WalletRepository.instance.requestPayout(
-        amountCents: request.amountCents,
-        method: request.method,
-        destination: request.destination,
-        destinationName: request.destinationName,
-      );
-      await Future.wait([_loadWallet(), _loadPayouts()]);
+      await OrdersRepository.instance.cashReceived(order.id);
+      await Future.wait([_loadOrders(), _loadWallet()]);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.payoutRequested),
-          backgroundColor: AppColors.success,
-        ),
+        SnackBar(content: Text(l10n.orderCashReceivedDone), backgroundColor: AppColors.success),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.payoutError),
-          backgroundColor: AppColors.danger,
-        ),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -578,6 +563,17 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen>
               ),
             ),
           ],
+          if (order.isCashOnDelivery && order.isFulfilled) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _busy ? null : () => _cashReceived(order),
+                icon: const Icon(Icons.payments_outlined, size: 18),
+                label: Text(l10n.orderCashReceived),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -624,8 +620,7 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen>
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed:
-                  (_busy || wallet.balanceCents <= 0) ? null : _requestPayout,
+              onPressed: _busy ? null : _requestPayout,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
@@ -634,7 +629,7 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen>
                     borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.payments_outlined),
-              label: Text(l10n.payoutRequestCta,
+              label: Text(l10n.salesOpen,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
@@ -848,188 +843,6 @@ class _CompanyDashboardScreenState extends State<CompanyDashboardScreen>
           ),
           StatusChip(status: payout.status, isPayout: true),
         ],
-      ),
-    );
-  }
-}
-
-/// What the payout sheet hands back once the merchant has filled it in.
-class _PayoutRequest {
-  final int amountCents;
-  final String method;
-  final String destination;
-  final String? destinationName;
-
-  const _PayoutRequest({
-    required this.amountCents,
-    required this.method,
-    required this.destination,
-    this.destinationName,
-  });
-}
-
-class _PayoutSheet extends StatefulWidget {
-  final api.WalletSummary wallet;
-
-  const _PayoutSheet({required this.wallet});
-
-  @override
-  State<_PayoutSheet> createState() => _PayoutSheetState();
-}
-
-class _PayoutSheetState extends State<_PayoutSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _amountController = TextEditingController();
-  final _destinationController = TextEditingController();
-  final _destinationNameController = TextEditingController();
-  String _method = 'mtn_momo';
-
-  @override
-  void dispose() {
-    _amountController.dispose();
-    _destinationController.dispose();
-    _destinationNameController.dispose();
-    super.dispose();
-  }
-
-  /// FCFA has no minor unit, so what the merchant types *is* the minor amount.
-  /// Never scale it by 100 — that would ask for 100x the money.
-  int? _parseAmount(String raw) {
-    final cleaned = raw.replaceAll(RegExp(r'[\s.,]'), '');
-    if (cleaned.isEmpty) return null;
-    return int.tryParse(cleaned);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final wallet = widget.wallet;
-    final scheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 4,
-        bottom: safeBottom(context),
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.payoutRequestTitle,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(
-                l10n.payoutAvailableNote(wallet.displayBalance),
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.payoutAmountLabel,
-                  prefixIcon: const Icon(Icons.payments_outlined),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return l10n.payoutAmountRequired;
-                  }
-                  final amount = _parseAmount(v);
-                  if (amount == null || amount <= 0) {
-                    return l10n.payoutAmountInvalid;
-                  }
-                  // The server re-checks; this is here so the merchant finds
-                  // out before a round-trip.
-                  if (amount > wallet.balanceCents) {
-                    return l10n.payoutAmountTooHigh(wallet.displayBalance);
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.payoutMethodLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final entry in {
-                    'mtn_momo': l10n.payoutMethodMtn,
-                    'orange_money': l10n.payoutMethodOrange,
-                    'bank': l10n.payoutMethodBank,
-                  }.entries)
-                    ChoiceChip(
-                      label: Text(entry.value),
-                      selected: _method == entry.key,
-                      onSelected: (_) => setState(() => _method = entry.key),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _destinationController,
-                decoration: InputDecoration(
-                  labelText: l10n.payoutDestinationLabel,
-                  prefixIcon: const Icon(Icons.account_balance_outlined),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? l10n.payoutDestinationRequired
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _destinationNameController,
-                decoration: InputDecoration(
-                  labelText: l10n.payoutDestinationNameLabel,
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (!(_formKey.currentState?.validate() ?? false)) return;
-                    final amount = _parseAmount(_amountController.text);
-                    if (amount == null) return;
-                    Navigator.pop(
-                      context,
-                      _PayoutRequest(
-                        amountCents: amount,
-                        method: _method,
-                        destination: _destinationController.text.trim(),
-                        destinationName: _destinationNameController.text.trim(),
-                      ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: Text(l10n.payoutSubmit,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

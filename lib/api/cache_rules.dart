@@ -176,12 +176,13 @@ abstract final class CacheRules {
             if (i is Map && i['listing_id'] != null) '/listings/${i['listing_id']}',
       ]);
     })),
-    ('POST', RegExp(r'^/orders/[^/]+/(pay|confirm|cancel|fulfil)$'), WriteRule('order action', (e, seg) {
+    ('POST', RegExp(r'^/orders/[^/]+/(pay|pay/refresh|confirm|cancel|fulfil|dispute|cash-received)$'), WriteRule('order action', (e, seg) {
       _drop(_uids(e), exact: ['/orders'], prefixes: ['/orders/${seg[1]}']);
     })),
     // Money reads are never saved.
     ('POST', RegExp(r'^/payouts$'), WriteRule('payout', (_, _) {})),
     ('POST', RegExp(r'^/me/wallet/withdrawals$'), WriteRule('withdrawal', (_, _) {})),
+    ('POST|DELETE', RegExp(r'^/wallet/payout-numbers(/[^/]+)?$'), WriteRule('payout number', (_, _) {})),
     ('POST', RegExp(r'^/shipping-requests$'), WriteRule('shipping create', (e, _) {
       _drop(_uids(e), exact: ['/shipping-requests']);
       _stale(_uids(e), exact: ['/conversations']);

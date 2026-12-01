@@ -4140,4 +4140,348 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatCourierNoContact =>
       'Cette société n\'a pas encore indiqué de numéro. Suivez la livraison ou écrivez-nous ici.';
+
+  @override
+  String get payDeliveryTitle => 'Livraison';
+
+  @override
+  String get payBadgeCheapest => 'Le moins cher';
+
+  @override
+  String get payBadgeFastest => 'Le plus rapide';
+
+  @override
+  String get payEtaSameDay => 'Le jour même';
+
+  @override
+  String payEtaDays(int min, int max) {
+    return '$min à $max jours';
+  }
+
+  @override
+  String get payEtaSeller => 'À convenir avec le vendeur';
+
+  @override
+  String get payDeliveryArea => 'Quartier (pour un prix de livraison exact)';
+
+  @override
+  String get payDeliveryAreaNone => 'Pas dans la liste';
+
+  @override
+  String get payDeliveryLoading => 'Calcul des prix de livraison…';
+
+  @override
+  String get payDeliverySellerOnly =>
+      'La livraison Mambanda n\'est pas encore tarifée pour cette adresse : le vendeur livre.';
+
+  @override
+  String get payMethodCash => 'Espèces à la livraison';
+
+  @override
+  String get payProtectMomo =>
+      'Mambanda garde votre argent jusqu\'à ce que vous confirmiez que la commande est arrivée comme décrite. Un souci ? Ouvrez un litige avant le versement.';
+
+  @override
+  String get payProtectCash =>
+      'Vous payez le livreur à la livraison. Les commandes en espèces ne sont pas protégées par Mambanda.';
+
+  @override
+  String get payProtectDirect => 'Cette boutique est payée dès votre paiement.';
+
+  @override
+  String get checkoutDeliveryLine => 'Livraison';
+
+  @override
+  String get checkoutOrderCod => 'Commander, payer à la livraison';
+
+  @override
+  String get checkoutCodPlaced =>
+      'Commande passée. Payez le livreur en espèces à l\'arrivée.';
+
+  @override
+  String get moneyTitle => 'Votre argent';
+
+  @override
+  String get moneyHeldTitle => 'Gardé par Mambanda';
+
+  @override
+  String moneyHeldBody(int days) {
+    return 'Le vendeur voit que vous avez payé, mais ne peut pas toucher l\'argent avant votre confirmation ou la fin du délai de $days jours après livraison.';
+  }
+
+  @override
+  String get moneyFrozenTitle => 'Gelé, litige ouvert';
+
+  @override
+  String get moneyFrozenBody =>
+      'Personne n\'est payé pendant que notre équipe examine la situation. Réponse sous 48 h dans votre chat support.';
+
+  @override
+  String get moneyReleasedTitle => 'Versé au vendeur';
+
+  @override
+  String get moneyReleasedBody =>
+      'Merci d\'avoir confirmé. Le vendeur a été payé.';
+
+  @override
+  String get moneyCashTitle => 'Paiement à la livraison';
+
+  @override
+  String moneyCashBody(String amount) {
+    return 'Vous payez $amount en espèces au livreur. Les commandes en espèces ne sont pas protégées par Mambanda.';
+  }
+
+  @override
+  String moneyAutoRelease(String date) {
+    return 'Versé automatiquement au vendeur le $date, sauf si vous ouvrez un litige.';
+  }
+
+  @override
+  String get stepWaitingPayment => 'En attente de paiement';
+
+  @override
+  String get stepPaid => 'Payé';
+
+  @override
+  String get stepPaidCash => 'Commandé, espèces à la livraison';
+
+  @override
+  String get stepPacking => 'Préparation par le vendeur';
+
+  @override
+  String get stepPackingBody => 'Le vendeur la prépare pour le livreur';
+
+  @override
+  String get stepOnTheWay => 'En route';
+
+  @override
+  String get stepDelivered => 'Livrée';
+
+  @override
+  String stepDeliveredBody(int days) {
+    return 'Confirmez sous $days jours, sinon le paiement est versé automatiquement';
+  }
+
+  @override
+  String get stepReleased => 'Versé au vendeur';
+
+  @override
+  String get stepReleasedBody => 'Le vendeur est payé après commission';
+
+  @override
+  String get stepCashPaid => 'Payé en espèces';
+
+  @override
+  String get orderReleaseCta => 'C\'est arrivé, verser le paiement';
+
+  @override
+  String get orderDisputeCta => 'Il y a un problème';
+
+  @override
+  String get orderOpenSupportChat => 'Ouvrir le chat support';
+
+  @override
+  String get disputeTitle => 'Quel est le problème ?';
+
+  @override
+  String get disputeNotArrived => 'Jamais arrivé';
+
+  @override
+  String get disputeNotAsDescribed => 'Pas conforme à la description';
+
+  @override
+  String get disputeDamaged => 'Arrivé endommagé';
+
+  @override
+  String get disputeWrongItem => 'Mauvais article';
+
+  @override
+  String get disputeOther => 'Autre chose';
+
+  @override
+  String get disputeDetailsHint => 'Dites-nous en plus (facultatif)';
+
+  @override
+  String get disputeSubmit => 'Geler le paiement et contacter Mambanda';
+
+  @override
+  String get disputeOpened =>
+      'Paiement gelé. Nous vous répondrons dans le chat support.';
+
+  @override
+  String get salesTitle => 'Ventes';
+
+  @override
+  String get salesOpen => 'Ventes et retraits';
+
+  @override
+  String get salesRangeWeek => 'Semaine';
+
+  @override
+  String get salesRangeMonth => 'Mois';
+
+  @override
+  String get salesRangeAll => 'Tout';
+
+  @override
+  String get salesAvailable => 'Disponible';
+
+  @override
+  String get salesAvailableHint => 'FCFA · prêt à retirer';
+
+  @override
+  String get salesHeld => 'En attente';
+
+  @override
+  String salesHeldHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'FCFA · $count commandes en cours',
+      one: 'FCFA · 1 commande en cours',
+      zero: 'FCFA · rien en cours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesWithdrawCta => 'Retirer vers MoMo';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '1 commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesStateHeld => 'En attente';
+
+  @override
+  String get salesStateReleased => 'Versé';
+
+  @override
+  String get salesStateFrozen => 'Litige';
+
+  @override
+  String get salesStateRefunded => 'Remboursé';
+
+  @override
+  String get salesStateCash => 'Espèces';
+
+  @override
+  String get salesStateUnpaid => 'Non payé';
+
+  @override
+  String salesFootnote(String percent) {
+    return 'Commission de $percent % par vente, affichée sur chaque commande. La livraison Mambanda est payée au livreur et n\'est jamais comptée dans votre vente.';
+  }
+
+  @override
+  String get salesEmpty => 'Aucune vente sur cette période.';
+
+  @override
+  String get salesLoadError =>
+      'Impossible de charger vos ventes. Tirez pour réessayer.';
+
+  @override
+  String get withdrawTitle => 'Retrait';
+
+  @override
+  String withdrawAvailable(String amount) {
+    return 'Disponible : $amount';
+  }
+
+  @override
+  String get withdrawAll => 'Tout';
+
+  @override
+  String get withdrawFee => 'Frais de transfert';
+
+  @override
+  String get withdrawYouReceive => 'Vous recevez';
+
+  @override
+  String withdrawRules(String limit, int hours) {
+    return 'Les retraits de plus de $limit par jour sont vérifiés d\'abord par notre équipe. Un nouveau numéro attend $hours h.';
+  }
+
+  @override
+  String withdrawCta(String amount) {
+    return 'Retirer $amount';
+  }
+
+  @override
+  String get withdrawAddNumber => 'Ajouter un numéro MoMo';
+
+  @override
+  String get withdrawNumberLabel => 'Numéro mobile money';
+
+  @override
+  String get withdrawSaveNumber => 'Enregistrer le numéro';
+
+  @override
+  String withdrawNumberChecked(String name) {
+    return 'Titulaire : $name · vérifié par MTN';
+  }
+
+  @override
+  String get withdrawNumberUnchecked =>
+      'Non vérifié par MTN : notre équipe confirme le retrait';
+
+  @override
+  String withdrawNumberWaiting(String date) {
+    return 'Nouveau numéro : utilisable dès le $date';
+  }
+
+  @override
+  String get withdrawOrangeNote =>
+      'Les retraits Orange Money sont envoyés par notre équipe.';
+
+  @override
+  String withdrawSentTitle(String amount) {
+    return '$amount en route';
+  }
+
+  @override
+  String withdrawSentBody(String ref) {
+    return 'Arrive généralement en quelques minutes. Référence $ref.';
+  }
+
+  @override
+  String get withdrawQueuedTitle => 'Retrait demandé';
+
+  @override
+  String withdrawQueuedReview(String ref) {
+    return 'Notre équipe le vérifie d\'abord, en général le jour même. Référence $ref.';
+  }
+
+  @override
+  String withdrawQueuedHold(String date, String ref) {
+    return 'Il part à la fin de la période d\'attente de votre nouveau numéro ($date). Référence $ref.';
+  }
+
+  @override
+  String get withdrawBack => 'Retour aux ventes';
+
+  @override
+  String withdrawTooLow(String amount) {
+    return 'Le retrait minimum est de $amount';
+  }
+
+  @override
+  String get withdrawTooHigh => 'C\'est plus que votre solde disponible';
+
+  @override
+  String get withdrawNoNumber => 'Ajoutez un numéro pour retirer';
+
+  @override
+  String get orderCashReceived => 'Espèces reçues';
+
+  @override
+  String get orderCashReceivedDone => 'Enregistré. La commande est terminée.';
 }

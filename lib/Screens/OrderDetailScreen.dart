@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../Components/order_status_chip.dart';
+import '../Components/support_sheet.dart';
 import '../Components/saved_note.dart';
 import '../api/api_client.dart';
 import '../api/models.dart' as api;
@@ -24,7 +25,11 @@ class OrderDetailScreen extends StatefulWidget {
   /// prompt on their phone.
   final bool awaitingMomo;
 
-  const OrderDetailScreen({super.key, required this.orderId, this.awaitingMomo = false});
+  const OrderDetailScreen({
+    super.key,
+    required this.orderId,
+    this.awaitingMomo = false,
+  });
 
   @override
   State<OrderDetailScreen> createState() => _OrderDetailScreenState();
@@ -67,7 +72,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       await Future<void>.delayed(const Duration(seconds: 4));
       if (!mounted) return;
       try {
-        final r = await OrdersRepository.instance.refreshPayment(widget.orderId);
+        final r = await OrdersRepository.instance.refreshPayment(
+          widget.orderId,
+        );
         if (r.orderStatus != 'pending_payment') {
           outcome = l10n.momoPaid;
           break;
@@ -84,7 +91,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     setState(() => _momoWaiting = false);
     await _load();
     if (!mounted || outcome == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(outcome)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(outcome)));
   }
 
   Future<void> _load() async {
@@ -134,7 +143,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   /// Runs [action] then reloads, so the screen always reflects what the server
   /// actually holds rather than an optimistic guess about the money.
-  Future<void> _run(Future<void> Function() action, String successMessage) async {
+  Future<void> _run(
+    Future<void> Function() action,
+    String successMessage,
+  ) async {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
@@ -205,8 +217,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.orderCancelConfirm,
-                style: const TextStyle(color: AppColors.danger)),
+            child: Text(
+              l10n.orderCancelConfirm,
+              style: const TextStyle(color: AppColors.danger),
+            ),
           ),
         ],
       ),
@@ -257,7 +271,53 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     await _load();
     if (!mounted) return;
     setState(() => _busy = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// "Something's wrong": pick a reason, freeze the payment, land in the
+  /// support chat where the desk answers.
+  Future<void> _openDispute(api.Order order) async {
+    final l10n = context.l10n;
+    final result =
+        await showModalBottomSheet<({String reason, String details})>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => const _DisputeSheet(),
+        );
+    if (result == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await OrdersRepository.instance.dispute(
+        order.id,
+        reason: result.reason,
+        details: result.details,
+      );
+      await _load();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.disputeOpened)));
+      await openSupportThread(context);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.orderActionFailed),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
   }
 
   @override
@@ -268,28 +328,29 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          order == null ? l10n.orderDetailTitle : '${l10n.orderDetailTitle} ${order.reference}',
+          order == null
+              ? l10n.orderDetailTitle
+              : '${l10n.orderDetailTitle} ${order.reference}',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: ContentFrame(
         maxWidth: Breakpoints.form,
         child: SafeArea(
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : order == null
-                ? _errorState(l10n)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SavedNote(reason: _savedReason, actionsOff: true),
-                      Expanded(child: _orderList(l10n, order)),
-                    ],
-                  ),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : order == null
+              ? _errorState(l10n)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SavedNote(reason: _savedReason, actionsOff: true),
+                    Expanded(child: _orderList(l10n, order)),
+                  ],
+                ),
+        ),
       ),
-      ),
-      bottomNavigationBar:
-          order == null ? null : _actions(l10n, order),
+      bottomNavigationBar: order == null ? null : _actions(l10n, order),
     );
   }
 
@@ -306,17 +367,31 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+          const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.momoWaitingTitle,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer)),
+                Text(
+                  l10n.momoWaitingTitle,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(l10n.momoWaitingBody,
-                    style: TextStyle(fontSize: 13, color: scheme.onPrimaryContainer)),
+                Text(
+                  l10n.momoWaitingBody,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
               ],
             ),
           ),
@@ -338,6 +413,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           ],
           const SizedBox(height: 16),
           _escrowCard(l10n, order),
+          const SizedBox(height: 16),
+          _timeline(l10n, order),
           // Above the items: when a driver is at the door, the
           // code is the only thing on this screen that matters.
           if (order.shipment != null) ...[
@@ -362,8 +439,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Widget _errorState(AppLocalizations l10n) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    final message =
-        _error == _kLoadError ? l10n.orderDetailLoadError : (_error ?? l10n.orderDetailLoadError);
+    final message = _error == _kLoadError
+        ? l10n.orderDetailLoadError
+        : (_error ?? l10n.orderDetailLoadError);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -372,9 +450,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           children: [
             Icon(Icons.cloud_off, size: 44, color: muted),
             const SizedBox(height: 12),
-            Text(message,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: muted)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: muted),
+            ),
             const SizedBox(height: 16),
             OutlinedButton(onPressed: _load, child: Text(l10n.ordersTryAgain)),
           ],
@@ -384,39 +464,44 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _card({required Widget child}) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Theme.of(context).dividerColor),
-        ),
-        child: child,
-      );
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Theme.of(context).dividerColor),
+    ),
+    child: child,
+  );
 
   Widget _headerCard(AppLocalizations l10n, api.Order order) => _card(
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(order.reference,
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.ordersPlacedOn(_formatDate(order.createdAt)),
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ],
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                order.reference,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            StatusChip(status: order.status),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                l10n.ordersPlacedOn(_formatDate(order.createdAt)),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
-      );
+        StatusChip(status: order.status),
+      ],
+    ),
+  );
 
   /// Where the parcel is, and — while it is still on its way — the code the
   /// buyer reads out at the door.
@@ -533,12 +618,25 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final scheme = Theme.of(context).colorScheme;
 
-    if (order.isEscrowHeld) {
+    if (order.isEscrowHeld && order.isDisputeOpen) {
+      // Frozen: nobody is paid until the desk decides.
+      color = AppColors.danger;
+      icon = Icons.ac_unit;
+      title = l10n.moneyFrozenTitle;
+      body = l10n.moneyFrozenBody;
+    } else if (order.isEscrowHeld) {
       // Money is in, and protected — the same promise the checkout banner makes.
       color = AppColors.success;
       icon = Icons.lock_outline;
-      title = l10n.orderEscrowHeldTitle;
-      body = l10n.orderEscrowHeldBody(order.displayTotal);
+      title = l10n.moneyHeldTitle;
+      body = l10n.moneyHeldBody(order.autoReleaseDays);
+    } else if (order.isCashOnDelivery &&
+        !order.isCompleted &&
+        !order.isCancelled) {
+      color = AppColors.warning;
+      icon = Icons.payments_outlined;
+      title = l10n.moneyCashTitle;
+      body = l10n.moneyCashBody(order.displayTotal);
     } else if (order.isEscrowReleased && order.confirmedAt == null) {
       // Released without the buyer ever confirming: this shop doesn't use
       // escrow, so the money settled the moment they paid. Telling them "you
@@ -577,6 +675,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            l10n.moneyTitle,
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 4),
           Row(
             children: [
               Icon(icon, color: color),
@@ -584,7 +687,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                    color: color,
+                  ),
                 ),
               ),
             ],
@@ -592,14 +699,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           const SizedBox(height: 8),
           Text(body, style: const TextStyle(fontSize: 13, height: 1.4)),
           // Nobody's money sits in limbo forever — say when it moves on its own.
-          if (order.isEscrowHeld && order.autoReleaseAt != null) ...[
+          if (order.isEscrowHeld &&
+              !order.isDisputeOpen &&
+              order.autoReleaseAt != null) ...[
             const SizedBox(height: 8),
             Text(
-              l10n.orderEscrowAutoRelease(_formatDate(order.autoReleaseAt)),
+              l10n.moneyAutoRelease(_formatDate(order.autoReleaseAt)),
               style: TextStyle(
-                  fontSize: 12,
-                  color: scheme.onSurfaceVariant,
-                  fontStyle: FontStyle.italic),
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
         ],
@@ -607,62 +717,186 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _itemsCard(AppLocalizations l10n, api.Order order) => _card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.orderDetailItems,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            for (final item in order.items) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  /// Paid → packing → on the way → delivered → released, with the step the
+  /// order is on highlighted. Built from the order's own fields so it reads
+  /// the same before and after a refresh.
+  Widget _timeline(AppLocalizations l10n, api.Order order) {
+    final scheme = Theme.of(context).colorScheme;
+    final cash = order.isCashOnDelivery;
+    final shipment = order.shipment;
+    final delivered =
+        order.deliveredAt != null || (shipment?.isDelivered ?? false);
+    final onTheWay =
+        order.isFulfilled || (shipment?.isOnTheRoad ?? false) || delivered;
+    final finished = order.isEscrowReleased || (cash && order.isCompleted);
+    final started = !order.isPendingPayment;
+
+    final steps = <({String title, String? body})>[
+      (
+        title: !started
+            ? l10n.stepWaitingPayment
+            : cash
+            ? l10n.stepPaidCash
+            : l10n.stepPaid,
+        body: order.paidAt == null ? null : _formatDate(order.paidAt),
+      ),
+      (title: l10n.stepPacking, body: l10n.stepPackingBody),
+      (title: l10n.stepOnTheWay, body: order.deliveryLabel),
+      (
+        title: l10n.stepDelivered,
+        body: cash ? null : l10n.stepDeliveredBody(order.autoReleaseDays),
+      ),
+      (
+        title: cash ? l10n.stepCashPaid : l10n.stepReleased,
+        body: cash ? null : l10n.stepReleasedBody,
+      ),
+    ];
+    final at = finished
+        ? 4
+        : delivered
+        ? 3
+        : onTheWay
+        ? 2
+        : started
+        ? 1
+        : 0;
+    final accent = order.isDisputeOpen ? AppColors.danger : scheme.primary;
+
+    return _card(
+      child: Column(
+        children: [
+          for (var i = 0; i < steps.length; i++)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.titleSnapshot,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${l10n.orderDetailQuantity(item.quantity)} · ${item.displayUnitPrice}',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant),
+                  Column(
+                    children: [
+                      Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i < at || (i == at && finished)
+                              ? accent
+                              : scheme.surface,
+                          border: Border.all(
+                            width: 2,
+                            color: i <= at
+                                ? accent
+                                : Theme.of(context).dividerColor,
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                      if (i < steps.length - 1)
+                        Expanded(
+                          child: Container(
+                            width: 2,
+                            constraints: const BoxConstraints(minHeight: 18),
+                            color: i < at
+                                ? accent
+                                : Theme.of(context).dividerColor,
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(width: 12),
-                  Text(item.displayLineTotal,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            steps[i].title,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: i <= at
+                                  ? scheme.onSurface
+                                  : scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (steps[i].body?.isNotEmpty ?? false)
+                            Text(
+                              steps[i].body!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
-            ],
-          ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemsCard(AppLocalizations l10n, api.Order order) => _card(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.orderDetailItems,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-      );
+        const SizedBox(height: 12),
+        for (final item in order.items) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.titleSnapshot,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.orderDetailQuantity(item.quantity)} · ${item.displayUnitPrice}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                item.displayLineTotal,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    ),
+  );
 
   Widget _deliveryCard(AppLocalizations l10n, api.Order order) => _card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.orderDetailDelivery,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            _infoRow(Icons.person_outline, order.deliveryName),
-            _infoRow(Icons.phone_outlined, order.deliveryPhone),
-            _infoRow(Icons.location_on_outlined, order.deliveryAddress),
-            _infoRow(Icons.location_city_outlined, order.deliveryCity),
-          ],
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.orderDetailDelivery,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-      );
+        const SizedBox(height: 12),
+        _infoRow(Icons.person_outline, order.deliveryName),
+        _infoRow(Icons.phone_outlined, order.deliveryPhone),
+        _infoRow(Icons.location_on_outlined, order.deliveryAddress),
+        _infoRow(Icons.location_city_outlined, order.deliveryCity),
+      ],
+    ),
+  );
 
   Widget _infoRow(IconData icon, String? value) {
     if (value == null || value.isEmpty) return const SizedBox.shrink();
@@ -670,8 +904,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon,
-              size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          Icon(
+            icon,
+            size: 16,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 8),
           Expanded(child: Text(value, style: const TextStyle(fontSize: 13))),
         ],
@@ -680,52 +917,75 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _noteCard(AppLocalizations l10n, api.Order order) => _card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.orderDetailNote,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(order.note!, style: const TextStyle(fontSize: 13, height: 1.4)),
-          ],
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.orderDetailNote,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-      );
+        const SizedBox(height: 8),
+        Text(order.note!, style: const TextStyle(fontSize: 13, height: 1.4)),
+      ],
+    ),
+  );
 
   Widget _totalsCard(AppLocalizations l10n, api.Order order) => _card(
-        child: Column(
+    child: Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l10n.orderDetailSubtotal,
-                    style: TextStyle(
-                        fontSize: 13,
-                        color:
-                            Theme.of(context).colorScheme.onSurfaceVariant)),
-                Text(order.displaySubtotal,
-                    style: const TextStyle(fontSize: 13)),
-              ],
+            Text(
+              l10n.orderDetailSubtotal,
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-            const Divider(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l10n.orderDetailTotal,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.bold)),
-                Text(
-                  order.displayTotal,
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary),
+            Text(order.displaySubtotal, style: const TextStyle(fontSize: 13)),
+          ],
+        ),
+        if (order.deliveryFeeCents > 0) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.checkoutDeliveryLine,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-              ],
+              ),
+              Text(
+                order.displayDeliveryFee,
+                style: const TextStyle(fontSize: 13),
+              ),
+            ],
+          ),
+        ],
+        const Divider(height: 24),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.orderDetailTotal,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              order.displayTotal,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ],
         ),
-      );
+      ],
+    ),
+  );
 
   /// Only ever one primary action: release the money, or pay/cancel before any
   /// has moved.
@@ -745,25 +1005,63 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             backgroundColor: AppColors.success,
             foregroundColor: Colors.white,
             minimumSize: const Size(double.infinity, 52),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(25),
+            ),
           ),
           icon: _busy
               ? const SizedBox(
                   height: 18,
                   width: 18,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 )
               : const Icon(Icons.check_circle_outline),
-          label: Text(l10n.orderConfirmDelivery,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          label: Text(
+            l10n.orderReleaseCta,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
       );
     }
 
-    if (order.canCancel) {
+    if (order.canDispute) {
+      buttons.add(
+        OutlinedButton.icon(
+          onPressed: off ? null : () => _openDispute(order),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.danger,
+            side: BorderSide(color: AppColors.danger.withValues(alpha: 0.5)),
+            minimumSize: const Size(double.infinity, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(25),
+            ),
+          ),
+          icon: const Icon(Icons.report_problem_outlined),
+          label: Text(l10n.orderDisputeCta),
+        ),
+      );
+    }
+
+    if (order.isDisputeOpen) {
+      buttons.add(
+        OutlinedButton.icon(
+          onPressed: () => openSupportThread(context),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(25),
+            ),
+          ),
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: Text(l10n.orderOpenSupportChat),
+        ),
+      );
+    }
+
+    if (order.canPay) {
       buttons.add(
         ElevatedButton.icon(
           onPressed: off ? null : () => _pay(order),
@@ -771,23 +1069,29 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             backgroundColor: scheme.primary,
             foregroundColor: scheme.onPrimary,
             minimumSize: const Size(double.infinity, 52),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(25),
+            ),
           ),
           icon: const Icon(Icons.lock_outline),
-          label: Text(l10n.orderPayNow,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          label: Text(
+            l10n.orderPayNow,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
       );
+    }
+
+    if (order.canCancel) {
       buttons.add(
         OutlinedButton.icon(
           onPressed: off ? null : () => _cancelOrder(order),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.danger,
             minimumSize: const Size(double.infinity, 48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(25),
+            ),
           ),
           icon: const Icon(Icons.close),
           label: Text(l10n.orderCancel),
@@ -825,8 +1129,9 @@ class _PaySheet extends StatefulWidget {
 }
 
 class _PaySheetState extends State<_PaySheet> {
-  late final TextEditingController _phoneController =
-      TextEditingController(text: widget.initialPhone);
+  late final TextEditingController _phoneController = TextEditingController(
+    text: widget.initialPhone,
+  );
   String _method = 'mtn_momo';
   String? _error;
 
@@ -851,8 +1156,10 @@ class _PaySheetState extends State<_PaySheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.checkoutPaymentTitle,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(
+            l10n.checkoutPaymentTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 12),
           RadioListTile<String>(
             value: 'mtn_momo',
@@ -877,8 +1184,9 @@ class _PaySheetState extends State<_PaySheet> {
               helperText: l10n.checkoutMomoHelper,
               helperMaxLines: 2,
               errorText: _error,
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -898,14 +1206,113 @@ class _PaySheetState extends State<_PaySheet> {
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: Text(l10n.orderPayNow,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
+              child: Text(
+                l10n.orderPayNow,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The reasons a buyer can give, and room to say more.
+class _DisputeSheet extends StatefulWidget {
+  const _DisputeSheet();
+
+  @override
+  State<_DisputeSheet> createState() => _DisputeSheetState();
+}
+
+class _DisputeSheetState extends State<_DisputeSheet> {
+  String? _reason;
+  final _details = TextEditingController();
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reasons = <(String, String)>[
+      ('not_arrived', l10n.disputeNotArrived),
+      ('not_as_described', l10n.disputeNotAsDescribed),
+      ('damaged', l10n.disputeDamaged),
+      ('wrong_item', l10n.disputeWrongItem),
+      ('other', l10n.disputeOther),
+    ];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.disputeTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final r in reasons)
+                  ChoiceChip(
+                    label: Text(r.$2),
+                    selected: _reason == r.$1,
+                    onSelected: (_) => setState(() => _reason = r.$1),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _details,
+              maxLines: 3,
+              maxLength: 2000,
+              decoration: InputDecoration(
+                hintText: l10n.disputeDetailsHint,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.danger,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(25),
+                ),
+              ),
+              onPressed: _reason == null
+                  ? null
+                  : () => Navigator.pop(context, (
+                      reason: _reason!,
+                      details: _details.text,
+                    )),
+              child: Text(l10n.disputeSubmit),
+            ),
+          ],
+        ),
       ),
     );
   }

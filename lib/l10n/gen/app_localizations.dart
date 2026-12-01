@@ -7135,6 +7135,576 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This company has not listed a phone number yet. Track the delivery or write to us here.'**
   String get chatCourierNoContact;
+
+  /// No description provided for @payDeliveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get payDeliveryTitle;
+
+  /// No description provided for @payBadgeCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest'**
+  String get payBadgeCheapest;
+
+  /// No description provided for @payBadgeFastest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get payBadgeFastest;
+
+  /// No description provided for @payEtaSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Same day'**
+  String get payEtaSameDay;
+
+  /// No description provided for @payEtaDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} days'**
+  String payEtaDays(int min, int max);
+
+  /// No description provided for @payEtaSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Arranged with the seller'**
+  String get payEtaSeller;
+
+  /// No description provided for @payDeliveryArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbourhood (for an exact delivery price)'**
+  String get payDeliveryArea;
+
+  /// No description provided for @payDeliveryAreaNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the list'**
+  String get payDeliveryAreaNone;
+
+  /// No description provided for @payDeliveryLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking delivery prices…'**
+  String get payDeliveryLoading;
+
+  /// No description provided for @payDeliverySellerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda delivery isn\'t priced for this address yet, so the seller delivers.'**
+  String get payDeliverySellerOnly;
+
+  /// No description provided for @payMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash on delivery'**
+  String get payMethodCash;
+
+  /// No description provided for @payProtectMomo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda holds your money until you confirm the order arrived as described. Not happy? Open a dispute before release.'**
+  String get payProtectMomo;
+
+  /// No description provided for @payProtectCash.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the courier on delivery. No Mambanda protection on cash orders.'**
+  String get payProtectCash;
+
+  /// No description provided for @payProtectDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop is paid as soon as you pay.'**
+  String get payProtectDirect;
+
+  /// No description provided for @checkoutDeliveryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get checkoutDeliveryLine;
+
+  /// No description provided for @checkoutOrderCod.
+  ///
+  /// In en, this message translates to:
+  /// **'Order, pay on delivery'**
+  String get checkoutOrderCod;
+
+  /// No description provided for @checkoutCodPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Order placed. Pay the courier in cash when it arrives.'**
+  String get checkoutCodPlaced;
+
+  /// No description provided for @moneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money'**
+  String get moneyTitle;
+
+  /// No description provided for @moneyHeldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Held by Mambanda'**
+  String get moneyHeldTitle;
+
+  /// No description provided for @moneyHeldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller can see you paid, but can\'t touch the money until you confirm or the {days}-day window after delivery ends.'**
+  String moneyHeldBody(int days);
+
+  /// No description provided for @moneyFrozenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frozen, dispute open'**
+  String get moneyFrozenTitle;
+
+  /// No description provided for @moneyFrozenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is paid while the desk looks into it. You\'ll hear back within 48 h in your support chat.'**
+  String get moneyFrozenBody;
+
+  /// No description provided for @moneyReleasedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Released to the seller'**
+  String get moneyReleasedTitle;
+
+  /// No description provided for @moneyReleasedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for confirming. The seller has been paid.'**
+  String get moneyReleasedBody;
+
+  /// No description provided for @moneyCashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on delivery'**
+  String get moneyCashTitle;
+
+  /// No description provided for @moneyCashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the courier {amount} in cash. Cash orders aren\'t protected by Mambanda.'**
+  String moneyCashBody(String amount);
+
+  /// No description provided for @moneyAutoRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Releases to the seller on its own on {date}, unless you open a dispute.'**
+  String moneyAutoRelease(String date);
+
+  /// No description provided for @stepWaitingPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for payment'**
+  String get stepWaitingPayment;
+
+  /// No description provided for @stepPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get stepPaid;
+
+  /// No description provided for @stepPaidCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered, cash on delivery'**
+  String get stepPaidCash;
+
+  /// No description provided for @stepPacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller packing'**
+  String get stepPacking;
+
+  /// No description provided for @stepPackingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller prepares it for the courier'**
+  String get stepPackingBody;
+
+  /// No description provided for @stepOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get stepOnTheWay;
+
+  /// No description provided for @stepDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get stepDelivered;
+
+  /// No description provided for @stepDeliveredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm within {days} days, or it releases on its own'**
+  String stepDeliveredBody(int days);
+
+  /// No description provided for @stepReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Released to seller'**
+  String get stepReleased;
+
+  /// No description provided for @stepReleasedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller is paid after commission'**
+  String get stepReleasedBody;
+
+  /// No description provided for @stepCashPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in cash'**
+  String get stepCashPaid;
+
+  /// No description provided for @orderReleaseCta.
+  ///
+  /// In en, this message translates to:
+  /// **'It arrived, release payment'**
+  String get orderReleaseCta;
+
+  /// No description provided for @orderDisputeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Something\'s wrong'**
+  String get orderDisputeCta;
+
+  /// No description provided for @orderOpenSupportChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the support chat'**
+  String get orderOpenSupportChat;
+
+  /// No description provided for @disputeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get disputeTitle;
+
+  /// No description provided for @disputeNotArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'It never arrived'**
+  String get disputeNotArrived;
+
+  /// No description provided for @disputeNotAsDescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not as described'**
+  String get disputeNotAsDescribed;
+
+  /// No description provided for @disputeDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived damaged'**
+  String get disputeDamaged;
+
+  /// No description provided for @disputeWrongItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong item'**
+  String get disputeWrongItem;
+
+  /// No description provided for @disputeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get disputeOther;
+
+  /// No description provided for @disputeDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get disputeDetailsHint;
+
+  /// No description provided for @disputeSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze payment and contact Mambanda'**
+  String get disputeSubmit;
+
+  /// No description provided for @disputeOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment frozen. We\'ll answer in your support chat.'**
+  String get disputeOpened;
+
+  /// No description provided for @salesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesTitle;
+
+  /// No description provided for @salesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and withdrawals'**
+  String get salesOpen;
+
+  /// No description provided for @salesRangeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get salesRangeWeek;
+
+  /// No description provided for @salesRangeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get salesRangeMonth;
+
+  /// No description provided for @salesRangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get salesRangeAll;
+
+  /// No description provided for @salesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get salesAvailable;
+
+  /// No description provided for @salesAvailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'FCFA · ready to withdraw'**
+  String get salesAvailableHint;
+
+  /// No description provided for @salesHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get salesHeld;
+
+  /// No description provided for @salesHeldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{FCFA · nothing on the way} =1{FCFA · 1 order on the way} other{FCFA · {count} orders on the way}}'**
+  String salesHeldHint(int count);
+
+  /// No description provided for @salesWithdrawCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw to MoMo'**
+  String get salesWithdrawCta;
+
+  /// No description provided for @salesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 order} other{{count} orders}}'**
+  String salesCount(int count);
+
+  /// No description provided for @salesStateHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get salesStateHeld;
+
+  /// No description provided for @salesStateReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get salesStateReleased;
+
+  /// No description provided for @salesStateFrozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Disputed'**
+  String get salesStateFrozen;
+
+  /// No description provided for @salesStateRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get salesStateRefunded;
+
+  /// No description provided for @salesStateCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get salesStateCash;
+
+  /// No description provided for @salesStateUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get salesStateUnpaid;
+
+  /// No description provided for @salesFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission {percent}% per sale, shown on every order. Mambanda delivery is paid to the courier and never counted as your sale.'**
+  String salesFootnote(String percent);
+
+  /// No description provided for @salesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period yet.'**
+  String get salesEmpty;
+
+  /// No description provided for @salesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your sales. Pull to try again.'**
+  String get salesLoadError;
+
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdrawTitle;
+
+  /// No description provided for @withdrawAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {amount}'**
+  String withdrawAvailable(String amount);
+
+  /// No description provided for @withdrawAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get withdrawAll;
+
+  /// No description provided for @withdrawFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer fee'**
+  String get withdrawFee;
+
+  /// No description provided for @withdrawYouReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive'**
+  String get withdrawYouReceive;
+
+  /// No description provided for @withdrawRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawals over {limit} in a day are checked by the desk first. New payout numbers wait {hours} h.'**
+  String withdrawRules(String limit, int hours);
+
+  /// No description provided for @withdrawCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw {amount}'**
+  String withdrawCta(String amount);
+
+  /// No description provided for @withdrawAddNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a MoMo number'**
+  String get withdrawAddNumber;
+
+  /// No description provided for @withdrawNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile money number'**
+  String get withdrawNumberLabel;
+
+  /// No description provided for @withdrawSaveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Save number'**
+  String get withdrawSaveNumber;
+
+  /// No description provided for @withdrawNumberChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name: {name} · checked by MTN'**
+  String withdrawNumberChecked(String name);
+
+  /// No description provided for @withdrawNumberUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked by MTN: the desk confirms the payout'**
+  String get withdrawNumberUnchecked;
+
+  /// No description provided for @withdrawNumberWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'New number: usable from {date}'**
+  String withdrawNumberWaiting(String date);
+
+  /// No description provided for @withdrawOrangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange Money withdrawals are sent by the desk.'**
+  String get withdrawOrangeNote;
+
+  /// No description provided for @withdrawSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on its way'**
+  String withdrawSentTitle(String amount);
+
+  /// No description provided for @withdrawSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually lands in a few minutes. Reference {ref}.'**
+  String withdrawSentBody(String ref);
+
+  /// No description provided for @withdrawQueuedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal requested'**
+  String get withdrawQueuedTitle;
+
+  /// No description provided for @withdrawQueuedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The desk checks it first, usually the same day. Reference {ref}.'**
+  String withdrawQueuedReview(String ref);
+
+  /// No description provided for @withdrawQueuedHold.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes out when your new number\'s waiting period ends ({date}). Reference {ref}.'**
+  String withdrawQueuedHold(String date, String ref);
+
+  /// No description provided for @withdrawBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sales'**
+  String get withdrawBack;
+
+  /// No description provided for @withdrawTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'The smallest withdrawal is {amount}'**
+  String withdrawTooLow(String amount);
+
+  /// No description provided for @withdrawTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than your available balance'**
+  String get withdrawTooHigh;
+
+  /// No description provided for @withdrawNoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a number to withdraw to'**
+  String get withdrawNoNumber;
+
+  /// No description provided for @orderCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get orderCashReceived;
+
+  /// No description provided for @orderCashReceivedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded. The order is complete.'**
+  String get orderCashReceivedDone;
 }
 
 class _AppLocalizationsDelegate

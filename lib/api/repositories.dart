@@ -1493,8 +1493,18 @@ class OrdersRepository {
     required String deliveryAddress,
     required String deliveryCity,
     String? note,
+    String? paymentMethod,
+    DeliveryChoice? delivery,
+    String? deliveryPlace,
   }) async {
     final json = await _api.post('/orders', {
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (delivery != null)
+        'delivery_option': {
+          'provider': delivery.provider,
+          if (delivery.tier != null) 'tier': delivery.tier,
+          if (deliveryPlace != null && deliveryPlace.isNotEmpty) 'place': deliveryPlace,
+        },
       'company_id': companyId,
       'items': [
         for (final i in items)
@@ -1538,7 +1548,12 @@ class OrdersRepository {
   /// is shown with its actions switched off.
   Future<Fetched<Order>> fetchDetail(String id) async {
     final r = await _api.read('/orders/$id');
-    return Fetched.of(r, Order.fromJson(((r.body as Map)['order'] as Map).cast<String, dynamic>()));
+    final body = r.body as Map;
+    final money = (body['money'] as Map?)?.cast<String, dynamic>();
+    return Fetched.of(r, Order.fromJson({
+      ...(body['order'] as Map).cast<String, dynamic>(),
+      if (money?['auto_release_days'] != null) 'auto_release_days': money!['auto_release_days'],
+    }));
   }
 
   Future<Order> detail(String id) async => (await fetchDetail(id)).value;
@@ -1614,6 +1629,34 @@ class OrdersRepository {
 
   /// Company marks the order sent/handed over.
   Future<void> fulfil(String id) => _api.post('/orders/$id/fulfil');
+
+  /// What delivering [companyId]'s goods to [city] (or a picked [place])
+  /// costs, and which ways to pay are open.
+  Future<DeliveryOptions> deliveryOptions({
+    required String companyId,
+    String? city,
+    String? place,
+  }) async {
+    final json = await _api.get('/orders/delivery-options', query: {
+      'company_id': companyId,
+      'city': city,
+      'place': place,
+    }) as Map<String, dynamic>;
+    return DeliveryOptions.fromJson(json);
+  }
+
+  /// "Something's wrong": freezes the held payment and opens the desk chat.
+  /// Returns the support conversation id, when the chat could be opened.
+  Future<String?> dispute(String id, {required String reason, String? details}) async {
+    final json = await _api.post('/orders/$id/dispute', {
+      'reason': reason,
+      if (details != null && details.trim().isNotEmpty) 'details': details.trim(),
+    }) as Map<String, dynamic>;
+    return json['conversation_id']?.toString();
+  }
+
+  /// Company: the courier handed over the cash for a cash-on-delivery order.
+  Future<void> cashReceived(String id) => _api.post('/orders/$id/cash-received');
 }
 
 /// The company's money: available balance, escrow, ledger and payouts.
@@ -1650,6 +1693,41 @@ class WalletRepository {
         .whereType<Map>()
         .map((m) => Payout.fromJson(m.cast<String, dynamic>()))
         .toList();
+  }
+
+  /// The Sales screen: Available / Held, and every order's gross − fee = net.
+  /// [range] is week | month | all.
+  Future<SalesSummary> sales({String range = 'month'}) async {
+    final json = await _api.get('/wallet/sales', query: {'range': range}) as Map<String, dynamic>;
+    return SalesSummary.fromJson(json);
+  }
+
+  Future<List<PayoutNumber>> payoutNumbers() async {
+    final json = await _api.get('/wallet/payout-numbers') as Map<String, dynamic>;
+    return (json['items'] as List? ?? [])
+        .whereType<Map>()
+        .map((m) => PayoutNumber.fromJson(m.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<PayoutNumber> addPayoutNumber(String msisdn) async {
+    final json = await _api.post('/wallet/payout-numbers', {'msisdn': msisdn}) as Map<String, dynamic>;
+    return PayoutNumber.fromJson((json['number'] as Map).cast<String, dynamic>());
+  }
+
+  Future<void> removePayoutNumber(String id) => _api.delete('/wallet/payout-numbers/$id');
+
+  /// Withdraw to a saved number. `sent` is true when it already went out by
+  /// MoMo; otherwise it waits (new number) or the desk checks it first.
+  Future<({Payout payout, bool sent})> withdraw({required int amountCents, required String numberId}) async {
+    final json = await _api.post('/payouts', {
+      'amount_cents': amountCents,
+      'payout_number_id': numberId,
+    }) as Map<String, dynamic>;
+    return (
+      payout: Payout.fromJson((json['payout'] as Map).cast<String, dynamic>()),
+      sent: json['sent'] == true,
+    );
   }
 
   /// Requests a withdrawal. The server re-checks the balance — the client-side

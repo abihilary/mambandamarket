@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 String orderStatusLabel(AppLocalizations l10n, String status) =>
     switch (status) {
       'pending_payment' => l10n.orderStatusPendingPayment,
+      'cod' => l10n.payMethodCash,
       'paid' => l10n.orderStatusPaid,
       'fulfilled' => l10n.orderStatusFulfilled,
       'completed' => l10n.orderStatusCompleted,
@@ -28,6 +29,7 @@ Color orderStatusColor(BuildContext context, String status) {
   final isDark = theme.brightness == Brightness.dark;
   return switch (status) {
     'pending_payment' => AppColors.warning,
+    'cod' => AppColors.warning,
     'paid' => theme.colorScheme.primary,
     'fulfilled' => isDark ? Colors.blue.shade300 : Colors.blue.shade700,
     'completed' => AppColors.success,

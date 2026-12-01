@@ -1432,6 +1432,29 @@ class Order {
   /// then — there is nothing on the road to report.
   final Shipment? shipment;
 
+  /// mtn_momo | orange_money | cash — null on orders from before in-app
+  /// payments (they were always mobile money).
+  final String? paymentMethod;
+
+  /// Delivery charged on top of the items; 0 when the seller delivers or the
+  /// order predates delivery choices.
+  final int deliveryFeeCents;
+
+  /// `seller` or `mambanda`, with the tier's label, as chosen at checkout.
+  final String? deliveryProvider;
+  final String? deliveryLabel;
+
+  /// When the goods reached the buyer; the release window starts here.
+  final DateTime? deliveredAt;
+
+  /// null | open | released | refunded
+  final String? disputeStatus;
+  final DateTime? disputedAt;
+  final String? disputeConversationId;
+
+  /// The buyer's window after delivery, from the server's rules.
+  final int autoReleaseDays;
+
   const Order({
     required this.id,
     required this.buyerId,
@@ -1453,7 +1476,20 @@ class Order {
     this.createdAt,
     this.items = const [],
     this.shipment,
+    this.paymentMethod,
+    this.deliveryFeeCents = 0,
+    this.deliveryProvider,
+    this.deliveryLabel,
+    this.deliveredAt,
+    this.disputeStatus,
+    this.disputedAt,
+    this.disputeConversationId,
+    this.autoReleaseDays = 3,
   });
+
+  bool get isCashOnDelivery => paymentMethod == 'cash';
+  bool get isDisputeOpen => disputeStatus == 'open';
+  String get displayDeliveryFee => formatPrice(deliveryFeeCents, currency: currency);
 
   bool get isPendingPayment => status == 'pending_payment';
   bool get isPaid => status == 'paid';
@@ -1467,13 +1503,21 @@ class Order {
 
   /// The buyer releases the money by confirming delivery — only possible while
   /// it is actually being held.
-  bool get canConfirm => isEscrowHeld;
+  bool get canConfirm => isEscrowHeld && !isDisputeOpen;
 
-  /// Cancelling is only free before any money has moved.
-  bool get canCancel => isPendingPayment;
+  /// "Something's wrong" — only while the money is still held, once.
+  bool get canDispute => isEscrowHeld && disputeStatus == null;
 
-  /// The company marks an order it has already been paid for.
-  bool get canFulfil => isPaid;
+  /// Cancelling is only free before any money has moved (a cash order has
+  /// none to move until the courier collects).
+  bool get canCancel => isPendingPayment || status == 'cod';
+
+  /// Only an unpaid mobile-money order can be paid from the app.
+  bool get canPay => isPendingPayment && !isCashOnDelivery;
+
+  /// The company marks an order it has already been paid for, or a cash
+  /// order it is sending out.
+  bool get canFulfil => isPaid || status == 'cod';
 
   String get displaySubtotal => formatPrice(subtotalCents, currency: currency);
   String get displayCommission =>
@@ -1527,8 +1571,254 @@ class Order {
       shipment: json['shipment'] is Map
           ? Shipment.fromJson((json['shipment'] as Map).cast<String, dynamic>())
           : null,
+      paymentMethod: json['payment_method']?.toString(),
+      deliveryFeeCents: Listing._asInt(json['delivery_fee_cents']),
+      deliveryProvider: (json['delivery_option'] as Map?)?['provider']?.toString(),
+      deliveryLabel: (json['delivery_option'] as Map?)?['label_en']?.toString(),
+      deliveredAt: DateTime.tryParse(json['delivered_at']?.toString() ?? ''),
+      disputeStatus: json['dispute_status']?.toString(),
+      disputedAt: DateTime.tryParse(json['disputed_at']?.toString() ?? ''),
+      disputeConversationId: json['dispute_conversation_id']?.toString(),
+      autoReleaseDays: json['auto_release_days'] == null
+          ? 3
+          : Listing._asInt(json['auto_release_days']),
     );
   }
+}
+
+/// One way to get an order delivered, priced by the server.
+class DeliveryChoice {
+  /// `seller` (the shop's own people) or `mambanda` (a rate-card tier).
+  final String provider;
+  final String? tier;
+  final String labelEn;
+  final String labelFr;
+  final int priceCents;
+  final int? etaDaysMin;
+  final int? etaDaysMax;
+
+  /// `cheapest` | `fastest` | null
+  final String? badge;
+
+  const DeliveryChoice({
+    required this.provider,
+    this.tier,
+    this.labelEn = '',
+    this.labelFr = '',
+    this.priceCents = 0,
+    this.etaDaysMin,
+    this.etaDaysMax,
+    this.badge,
+  });
+
+  String get key => '$provider:${tier ?? ''}';
+  String label(String languageCode) => languageCode == 'fr' && labelFr.isNotEmpty ? labelFr : labelEn;
+
+  factory DeliveryChoice.fromJson(Map<String, dynamic> j) => DeliveryChoice(
+        provider: j['provider']?.toString() ?? 'seller',
+        tier: j['tier']?.toString(),
+        labelEn: j['label_en']?.toString() ?? '',
+        labelFr: j['label_fr']?.toString() ?? '',
+        priceCents: Listing._asInt(j['price_cents']),
+        etaDaysMin: j['eta_days_min'] == null ? null : Listing._asInt(j['eta_days_min']),
+        etaDaysMax: j['eta_days_max'] == null ? null : Listing._asInt(j['eta_days_max']),
+        badge: j['badge']?.toString(),
+      );
+}
+
+/// A neighbourhood the rate card knows, for an exact delivery price.
+class DeliveryPlace {
+  final String code;
+  final String labelEn;
+  final String labelFr;
+  const DeliveryPlace({required this.code, this.labelEn = '', this.labelFr = ''});
+  String label(String languageCode) => languageCode == 'fr' && labelFr.isNotEmpty ? labelFr : labelEn;
+  factory DeliveryPlace.fromJson(Map<String, dynamic> j) => DeliveryPlace(
+        code: j['code']?.toString() ?? '',
+        labelEn: j['label_en']?.toString() ?? '',
+        labelFr: j['label_fr']?.toString() ?? '',
+      );
+}
+
+class DeliveryOptions {
+  final List<DeliveryChoice> options;
+  final List<DeliveryPlace> places;
+  final List<String> paymentMethods;
+  final bool protected;
+  final int autoReleaseDays;
+
+  const DeliveryOptions({
+    this.options = const [],
+    this.places = const [],
+    this.paymentMethods = const ['mtn_momo', 'orange_money'],
+    this.protected = true,
+    this.autoReleaseDays = 3,
+  });
+
+  factory DeliveryOptions.fromJson(Map<String, dynamic> j) => DeliveryOptions(
+        options: (j['options'] as List? ?? [])
+            .whereType<Map>()
+            .map((m) => DeliveryChoice.fromJson(m.cast<String, dynamic>()))
+            .toList(),
+        places: (j['places'] as List? ?? [])
+            .whereType<Map>()
+            .map((m) => DeliveryPlace.fromJson(m.cast<String, dynamic>()))
+            .toList(),
+        paymentMethods: (j['payment_methods'] as List? ?? const ['mtn_momo', 'orange_money'])
+            .map((e) => e.toString())
+            .toList(),
+        protected: j['protected'] != false,
+        autoReleaseDays: j['auto_release_days'] == null ? 3 : Listing._asInt(j['auto_release_days']),
+      );
+}
+
+/// One order on the seller's Sales screen: gross − fee = net.
+class SaleRow {
+  final String id;
+  final String title;
+  final String? buyer;
+  final DateTime? createdAt;
+
+  /// unpaid | cash | held | frozen | released | refunded | cancelled
+  final String moneyState;
+  final int grossCents;
+  final int feeCents;
+  final int deliveryCents;
+  final int netCents;
+  final DateTime? autoReleaseAt;
+
+  const SaleRow({
+    required this.id,
+    this.title = '',
+    this.buyer,
+    this.createdAt,
+    this.moneyState = 'held',
+    this.grossCents = 0,
+    this.feeCents = 0,
+    this.deliveryCents = 0,
+    this.netCents = 0,
+    this.autoReleaseAt,
+  });
+
+  String get reference {
+    final compact = id.replaceAll('-', '').toUpperCase();
+    return '#${compact.length <= 8 ? compact : compact.substring(0, 8)}';
+  }
+
+  factory SaleRow.fromJson(Map<String, dynamic> j) => SaleRow(
+        id: j['id'].toString(),
+        title: j['title']?.toString() ?? '',
+        buyer: j['buyer']?.toString(),
+        createdAt: DateTime.tryParse(j['created_at']?.toString() ?? ''),
+        moneyState: j['money_state']?.toString() ?? 'held',
+        grossCents: Listing._asInt(j['gross_cents']),
+        feeCents: Listing._asInt(j['fee_cents']),
+        deliveryCents: Listing._asInt(j['delivery_cents']),
+        netCents: Listing._asInt(j['net_cents']),
+        autoReleaseAt: DateTime.tryParse(j['auto_release_at']?.toString() ?? ''),
+      );
+}
+
+class SalesSummary {
+  final String companyName;
+  final int commissionBps;
+  final int availableCents;
+  final int heldCents;
+  final int heldOrders;
+  final int frozenOrders;
+  final List<SaleRow> orders;
+  final int withdrawFeeBps;
+  final int withdrawFeeMinCents;
+  final int dailyReviewCents;
+  final int newNumberHoldHours;
+  final int minWithdrawalCents;
+  final int autoReleaseDays;
+
+  const SalesSummary({
+    this.companyName = '',
+    this.commissionBps = 0,
+    this.availableCents = 0,
+    this.heldCents = 0,
+    this.heldOrders = 0,
+    this.frozenOrders = 0,
+    this.orders = const [],
+    this.withdrawFeeBps = 100,
+    this.withdrawFeeMinCents = 0,
+    this.dailyReviewCents = 100000,
+    this.newNumberHoldHours = 24,
+    this.minWithdrawalCents = 1000,
+    this.autoReleaseDays = 3,
+  });
+
+  /// Same rounding as the server's withdrawalFee().
+  int feeFor(int amountCents) {
+    final raw = (amountCents * withdrawFeeBps / 10000).round();
+    final fee = raw < withdrawFeeMinCents ? withdrawFeeMinCents : raw;
+    final cap = amountCents - 1 < 0 ? 0 : amountCents - 1;
+    return fee > cap ? cap : fee;
+  }
+
+  factory SalesSummary.fromJson(Map<String, dynamic> j) {
+    final rules = (j['rules'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final co = (j['company'] as Map?)?.cast<String, dynamic>() ?? const {};
+    int r(String k, int d) => rules[k] == null ? d : Listing._asInt(rules[k]);
+    return SalesSummary(
+      companyName: co['name']?.toString() ?? '',
+      commissionBps: Listing._asInt(co['commission_bps']),
+      availableCents: Listing._asInt(j['available_cents']),
+      heldCents: Listing._asInt(j['held_cents']),
+      heldOrders: Listing._asInt(j['held_orders']),
+      frozenOrders: Listing._asInt(j['frozen_orders']),
+      orders: (j['orders'] as List? ?? [])
+          .whereType<Map>()
+          .map((m) => SaleRow.fromJson(m.cast<String, dynamic>()))
+          .toList(),
+      withdrawFeeBps: r('withdraw_fee_bps', 100),
+      withdrawFeeMinCents: r('withdraw_fee_min_cents', 0),
+      dailyReviewCents: r('daily_review_cents', 100000),
+      newNumberHoldHours: r('new_number_hold_hours', 24),
+      minWithdrawalCents: r('min_withdrawal_cents', 1000),
+      autoReleaseDays: r('auto_release_days', 3),
+    );
+  }
+}
+
+/// A mobile-money number the company can be paid on.
+class PayoutNumber {
+  final String id;
+
+  /// mtn_momo | orange_money
+  final String network;
+  final String msisdn;
+  final String masked;
+  final String? holderName;
+  final bool verified;
+  final DateTime? holdUntil;
+
+  /// False while a newly added number is still in its waiting period.
+  final bool ready;
+
+  const PayoutNumber({
+    required this.id,
+    this.network = 'mtn_momo',
+    this.msisdn = '',
+    this.masked = '',
+    this.holderName,
+    this.verified = false,
+    this.holdUntil,
+    this.ready = false,
+  });
+
+  factory PayoutNumber.fromJson(Map<String, dynamic> j) => PayoutNumber(
+        id: j['id'].toString(),
+        network: j['network']?.toString() ?? 'mtn_momo',
+        msisdn: j['msisdn']?.toString() ?? '',
+        masked: j['masked']?.toString() ?? j['msisdn']?.toString() ?? '',
+        holderName: j['holder_name']?.toString(),
+        verified: j['verified_at'] != null,
+        holdUntil: DateTime.tryParse(j['hold_until']?.toString() ?? ''),
+        ready: j['ready'] == true,
+      );
 }
 
 /// An order on its way: where the parcel is, and the code the buyer reads out
@@ -1666,6 +1956,17 @@ class Payout {
   final DateTime? createdAt;
   final DateTime? processedAt;
 
+  /// Withdrawal fee and what reaches the number (0096). Older payouts have
+  /// no fee and a net equal to the amount.
+  final int feeCents;
+  final int netCents;
+
+  /// Why the desk checks it first (daily_limit, unverified_number, …), or null.
+  final String? reviewReason;
+
+  /// Set while a newly added number is in its waiting period.
+  final DateTime? holdUntil;
+
   const Payout({
     required this.id,
     this.amountCents = 0,
@@ -1676,6 +1977,10 @@ class Payout {
     this.destinationName,
     this.createdAt,
     this.processedAt,
+    this.feeCents = 0,
+    this.netCents = 0,
+    this.reviewReason,
+    this.holdUntil,
   });
 
   String get displayAmount => formatPrice(amountCents, currency: currency);
@@ -1691,6 +1996,12 @@ class Payout {
         createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
         processedAt:
             DateTime.tryParse(json['processed_at']?.toString() ?? ''),
+        feeCents: Listing._asInt(json['fee_cents']),
+        netCents: json['net_cents'] == null
+            ? Listing._asInt(json['amount_cents'])
+            : Listing._asInt(json['net_cents']),
+        reviewReason: json['review_reason']?.toString(),
+        holdUntil: DateTime.tryParse(json['hold_until']?.toString() ?? ''),
       );
 }
 
