@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../Components/ReferalScreen.dart';
 import '../api/auth_service.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -46,7 +45,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
     // social account from an existing user changing their role, and only the
     // former should be asked for a referral code.
     final isNewSocialSignUp = auth.needsRoleSelection.value;
-    var referralHandled = false;
     try {
       await auth.syncProfile(
         role: _apiRole,
@@ -55,9 +53,11 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       auth.pendingOAuthDisplayName = null;
       auth.needsRoleSelection.value = false;
       await auth.refreshMe();
-      // The profile now exists, so a code parked earlier (someone who started
-      // on the sign-up form, then chose Google instead) can finally be claimed.
-      referralHandled = await auth.redeemPendingReferral();
+      // The sync above carried any code parked earlier (an invite link, or the
+      // sign-up form before choosing Google) and claimed it as the profile was
+      // created. The shell says "Invited by X", or offers the optional code
+      // step — after the subscription step for sellers, not in front of it.
+      if (isNewSocialSignUp) auth.noteNewAccount(social: true);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -66,23 +66,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       return;
     }
     if (!mounted) return;
-
-    // A Google sign-up never sees the sign-up form, so this is the only moment
-    // it can be asked who invited them — without this step the whole referral
-    // feature is invisible to everyone who signs in with Google. Existing users
-    // merely changing role skip it: they were attributed (or not) long ago, and
-    // the server would refuse a second code anyway.
-    if (isNewSocialSignUp && !referralHandled) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ReferralScreen(
-            nextRoute: _selectedRole == 'buyer' ? '/home' : '/subscription',
-          ),
-        ),
-      );
-      return;
-    }
 
     switch (_selectedRole) {
       case 'buyer':

@@ -1840,4 +1840,18 @@ class ReferralsRepository {
   /// `unknown_code`, `self_referral`, `already_referred`, `empty_code`.
   Future<void> apply(String code) =>
       _api.post('/referrals/apply', {'code': code.trim().toUpperCase()});
+
+  /// The first name behind a code, for "Invited by Bernard" before an account
+  /// exists. Null for an unknown code, or when offline — the line is a nicety
+  /// and its absence says nothing.
+  Future<String?> inviterName(String code) async {
+    final c = code.trim().toUpperCase();
+    if (c.isEmpty || !RegExp(r'^[A-Z0-9]{1,32}$').hasMatch(c)) return null;
+    try {
+      final res = await _api.get('/referrals/lookup/$c');
+      return res is Map ? res['referrer_name'] as String? : null;
+    } catch (_) {
+      return null;
+    }
+  }
 }

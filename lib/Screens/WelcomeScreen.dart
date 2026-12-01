@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/auth_service.dart';
-import '../Components/ReferalScreen.dart';
 import '../api/remote_config.dart';
 import 'SignUpScreen.dart';
 import '../l10n/l10n.dart';
@@ -51,23 +50,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       // and the referral step vanishes a frame after appearing. Only the screen
       // actually on top gets to decide where to go next.
       if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
-
-      // A brand-new social account. The referral prompt used to be pushed by
-      // the account-type screen; with that screen skipped this is the only
-      // place left that knows this sign-in created the account, so offering it
-      // here is what stops Google users quietly losing the ability to credit
-      // whoever invited them. One-shot — cleared as it is consumed.
-      if (auth.justSignedUpSocially) {
-        auth.justSignedUpSocially = false;
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const ReferralScreen(nextRoute: '/home'),
-          ),
-          (_) => false,
-        );
-        return;
-      }
 
       final String targetRoute;
       if (auth.isAccountRestricted) {

@@ -2077,7 +2077,13 @@ class ReferralSummary {
   /// Everything referrals have credited to the wallet, all sources.
   final int earnedCents;
 
+  /// Whether this account may still enter a friend's code. The server decides
+  /// (not referred yet, and inside the claim window a new account gets); an
+  /// API too old to say falls back to "not referred yet".
+  final bool canClaim;
+
   const ReferralSummary({
+    this.canClaim = false,
     this.code,
     this.referredBy,
     this.total = 0,
@@ -2096,9 +2102,14 @@ class ReferralSummary {
     final stats = (json['stats'] as Map?)?.cast<String, dynamic>() ?? const {};
     int n(String k) => (stats[k] as num?)?.toInt() ?? 0;
     final rawItems = json['items'] as List? ?? const [];
+    final referredBy = json['referred_by']?.toString();
+    final claim = (json['claim'] as Map?)?.cast<String, dynamic>();
     return ReferralSummary(
       code: json['code']?.toString(),
-      referredBy: json['referred_by']?.toString(),
+      referredBy: referredBy,
+      canClaim: claim != null
+          ? claim['eligible'] == true
+          : (referredBy == null || referredBy.isEmpty),
       total: n('total'),
       pending: n('pending'),
       qualified: n('qualified'),

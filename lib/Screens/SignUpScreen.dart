@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../api/auth_errors.dart';
 import '../api/auth_service.dart';
+import '../api/repositories.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../Components/safe_bottom.dart';
@@ -40,8 +41,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
     AuthService.instance.pendingReferralCode().then((code) {
       if (code != null && mounted && _referralController.text.isEmpty) {
         _referralController.text = code;
+        _lookUpInviter(code);
       }
     });
+  }
+
+  /// "Invited by Bernard" under a code that came with the invite link.
+  String? _inviter;
+  Future<void> _lookUpInviter(String code) async {
+    final name = await ReferralsRepository.instance.inviterName(code);
+    if (mounted && _referralController.text.trim().toUpperCase() == code) {
+      setState(() => _inviter = name);
+    }
   }
 
   bool _obscurePassword = true;
@@ -325,10 +336,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 // Optional: an invite code from whoever told them about us.
                 TextFormField(
                   controller: _referralController,
+                  onChanged: (_) {
+                    if (_inviter != null) setState(() => _inviter = null);
+                  },
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
                     labelText: l10n.referralCodeOptional,
                     hintText: l10n.referralCodeHint,
+                    helperText: _inviter == null
+                        ? null
+                        : l10n.referralInvitedBy(_inviter!),
                     prefixIcon: const Icon(Icons.card_giftcard_outlined),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
