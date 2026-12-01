@@ -51,6 +51,8 @@ class RemoteConfig {
     // Whether this platform sends If-None-Match (1.0.47). On unless the
     // server says otherwise: a switch for a CDN that mishandles 304s.
     'http_conditional': true,
+    // Coins, top-ups and boosts (0097): hidden until the server says so.
+    'coins_enabled': false,
   };
 
   /// Bumped whenever the values change, so the update gate can re-evaluate
@@ -120,6 +122,10 @@ class RemoteConfig {
   /// without a release.
   bool get conditionalRequests => _values['http_conditional'] as bool? ?? true;
 
+  /// Whether coins, top-ups and boosts are switched on. Off hides every way
+  /// in (the Coins card, "Boost" on a listing); the server refuses them anyway.
+  bool get coinsEnabled => _values['coins_enabled'] as bool? ?? false;
+
   /// For the splash screen: the values saved on this device right away, and
   /// the network in the background. Only a first launch, with nothing saved,
   /// waits for the network, and then for six seconds at most.
@@ -153,6 +159,7 @@ class RemoteConfig {
           (json['referral'] as Map?)?.cast<String, dynamic>() ?? {};
       final conditional =
           ((json['http'] as Map?)?['conditional'] as Map?)?.cast<String, dynamic>() ?? {};
+      final coins = (json['coins'] as Map?)?.cast<String, dynamic>() ?? {};
 
       final serverTime = DateTime.tryParse(json['server_time'] as String? ?? '');
       if (serverTime != null) {
@@ -191,6 +198,7 @@ class RemoteConfig {
         'http_conditional': conditional[AppInfo.platform] is bool
             ? conditional[AppInfo.platform] as bool
             : _defaults['http_conditional'],
+        'coins_enabled': coins['enabled'] as bool? ?? _defaults['coins_enabled'],
       };
       revision.value++;
       await _writeCache();

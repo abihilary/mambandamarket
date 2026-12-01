@@ -85,6 +85,13 @@ class ItemCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onFavoriteToggle;
 
+  /// Paid placement (a Top-of-search or Home-feature boost): a small
+  /// "Sponsored" pill on the photo, so a buyer always knows.
+  final bool sponsored;
+
+  /// A live Highlight boost: a lime outline on the photo and a small badge.
+  final bool highlighted;
+
   const ItemCard({
     Key? key,
     required this.imageUrl,
@@ -101,6 +108,8 @@ class ItemCard extends StatelessWidget {
     this.isFavorite = false,
     this.onTap,
     this.onFavoriteToggle,
+    this.sponsored = false,
+    this.highlighted = false,
   }) : super(key: key);
 
   /// Columns for a width: as many as keep a card under [maxTileWidth], two at
@@ -146,6 +155,22 @@ class ItemCard extends StatelessWidget {
   /// Width of a compact card in a horizontal rail.
   static const compactWidth = 140.0;
 
+  /// The photo: shaped by [shape], or square for fixed-height grids.
+  Widget _photo(ColorScheme scheme, ImageProvider image, PhotoShape? shape) =>
+      shape != null
+          ? ListingPhoto(image: image, shape: shape)
+          : AspectRatio(
+              aspectRatio: 1,
+              child: ColoredBox(
+                color: scheme.surfaceContainerHighest,
+                child: Image(
+                  image: image,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.expand(),
+                ),
+              ),
+            );
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -167,21 +192,53 @@ class ItemCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8.0),
-                  child: shape != null
-                      ? ListingPhoto(image: image, shape: shape)
-                      : AspectRatio(
-                          aspectRatio: 1,
-                          child: ColoredBox(
-                            color: scheme.surfaceContainerHighest,
-                            child: Image(
-                              image: image,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.expand(),
-                            ),
+                  child: highlighted
+                      ? DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8.0),
+                            border: Border.all(color: AppColors.lime, width: 2.5),
                           ),
-                        ),
+                          child: _photo(scheme, image, shape),
+                        )
+                      : _photo(scheme, image, shape),
                 ),
+                if (highlighted)
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: AppColors.lime,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.bolt, size: 14, color: AppColors.onLime),
+                    ),
+                  ),
+                // On the photo rather than as a line of text, so a fixed-height
+                // grid row is the same height with or without it.
+                if (sponsored)
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        context.l10n.boostSponsored,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (badge != null)
                   Positioned(
                     top: 8,

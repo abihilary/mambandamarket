@@ -1423,6 +1423,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 priceTail: card.priceTail,
                 specLine: card.specLine,
                 badge: card.badge,
+                sponsored: item.sponsored,
+                highlighted: item.highlighted,
                 location: item.city,
                 onTap: () {
                   Navigator.push(

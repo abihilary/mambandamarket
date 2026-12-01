@@ -23,6 +23,7 @@ import '../l10n/l10n.dart';
 import '../Components/home_board.dart';
 import '../Components/shipping_button.dart';
 import '../Components/trending_rail.dart';
+import '../Components/featured_rail.dart';
 import '../api/board_media_cache.dart';
 import '../api/board_repository.dart';
 import '../api/trending_repository.dart';
@@ -128,6 +129,7 @@ class HomeScreenState extends State<HomeScreen> {
     _loadListings();
     _loadBoards();
     _loadTrending();
+    FeaturedRail.load();
     AuthService.instance.me.addListener(_onMeChanged);
   }
 
@@ -399,6 +401,7 @@ class HomeScreenState extends State<HomeScreen> {
       _favorites.refresh().catchError((_) {}),
       _loadBoards(),
       _loadTrending(),
+      FeaturedRail.load(),
       if (AuthService.instance.session != null)
         NotificationRepository.instance.refreshHomeCard(),
     ]);
@@ -804,6 +807,14 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
 
+                  // Paid Home features (coins). Nothing when there are none.
+                  SliverToBoxAdapter(
+                    child: FeaturedRail(
+                      onOpen: _openItemDetail,
+                      categories: _categories,
+                    ),
+                  ),
+
                   if (_isLoading)
                     const SliverFillRemaining(
                       hasScrollBody: false,
@@ -928,6 +939,8 @@ class HomeScreenState extends State<HomeScreen> {
                                         price: card.price,
                                         priceTail: card.priceTail,
                                         badge: card.badge,
+                                        sponsored: item.sponsored,
+                                        highlighted: item.highlighted,
                                         location: item.city,
                                         distanceMeters: item.distanceMeters,
                                         isCompact: true,
@@ -983,6 +996,8 @@ class HomeScreenState extends State<HomeScreen> {
                                     priceTail: card.priceTail,
                                     specLine: card.specLine,
                                     badge: card.badge,
+                                    sponsored: item.sponsored,
+                                    highlighted: item.highlighted,
                                     location: item.city,
                                     distanceMeters: item.distanceMeters,
                                     photoShape: PhotoShape.feed,

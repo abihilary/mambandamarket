@@ -4419,4 +4419,330 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderCashReceivedDone => 'Recorded. The order is complete.';
+
+  @override
+  String get boostSponsored => 'Sponsored';
+
+  @override
+  String get homeFeatured => 'Featured';
+
+  @override
+  String get coinsTitle => 'Coins';
+
+  @override
+  String coinsCount(Object count) {
+    return '$count coins';
+  }
+
+  @override
+  String get coinsCardHelp => 'For boosts. Coins don\'t cash out.';
+
+  @override
+  String get coinsTopUp => 'Top up';
+
+  @override
+  String get coinsBoostListing => 'Boost a listing';
+
+  @override
+  String coinsMyBoosts(Object count) {
+    return 'My boosts ($count)';
+  }
+
+  @override
+  String get earningsTitle => 'Earnings';
+
+  @override
+  String earningsHelp(String amount) {
+    return 'From referrals and sales. Withdraw to MoMo from $amount.';
+  }
+
+  @override
+  String get earningsToCoins => 'Turn into coins';
+
+  @override
+  String get walletRecent => 'Recent';
+
+  @override
+  String get coinsEntryTopup => 'Top up';
+
+  @override
+  String get coinsEntryBoost => 'Boost';
+
+  @override
+  String get coinsEntryRefund => 'Unused boost days returned';
+
+  @override
+  String get coinsEntryConvert => 'From your earnings';
+
+  @override
+  String get coinsEntryBonus => 'Bonus from Mambanda';
+
+  @override
+  String get coinsEntryAdjust => 'Correction';
+
+  @override
+  String get earningsEntryConvert => 'Turned into coins';
+
+  @override
+  String get convertTitle => 'Turn earnings into coins';
+
+  @override
+  String convertHelp(String percent) {
+    return 'You get $percent% more coins than buying them. This can\'t be undone, and coins don\'t cash out.';
+  }
+
+  @override
+  String get convertAmount => 'Earnings to convert';
+
+  @override
+  String convertPreview(Object count) {
+    return 'You get $count coins';
+  }
+
+  @override
+  String convertSubmit(Object count) {
+    return 'Turn into $count coins';
+  }
+
+  @override
+  String convertDone(Object count) {
+    return '+$count coins added';
+  }
+
+  @override
+  String convertErrorMinimum(String amount) {
+    return 'Enter at least $amount';
+  }
+
+  @override
+  String get topUpTitle => 'Top up coins';
+
+  @override
+  String get topUpPick => 'Pick a pack. Bigger packs come with bonus coins.';
+
+  @override
+  String topUpBonus(Object count) {
+    return '+$count bonus';
+  }
+
+  @override
+  String get topUpPayWith => 'Pay with';
+
+  @override
+  String get topUpNumber => 'Number to charge';
+
+  @override
+  String topUpPay(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get topUpOrangeSoon => 'Soon';
+
+  @override
+  String get topUpApproveTitle => 'Approve on your phone';
+
+  @override
+  String topUpApproveBody(String method) {
+    return 'Dial *126# or open the $method prompt and enter your PIN. We add the coins the moment the payment clears.';
+  }
+
+  @override
+  String get topUpLeave =>
+      'You can leave this screen: the coins arrive either way.';
+
+  @override
+  String topUpDone(Object count) {
+    return '+$count coins';
+  }
+
+  @override
+  String topUpReceipt(String receipt) {
+    return 'Receipt $receipt is in your notifications.';
+  }
+
+  @override
+  String get topUpSandbox => 'Test mode: no money was taken.';
+
+  @override
+  String get topUpFailed => 'The payment did not go through';
+
+  @override
+  String get topUpTryAgain => 'Try again';
+
+  @override
+  String get topUpBackToWallet => 'Back to wallet';
+
+  @override
+  String get topUpErrorNumber => 'Enter a valid MTN MoMo number';
+
+  @override
+  String get boostTitle => 'Boost a listing';
+
+  @override
+  String get boostChange => 'Change';
+
+  @override
+  String get boostPickListing => 'Choose one of your live listings';
+
+  @override
+  String get boostNoListings => 'You have no live listing to boost yet.';
+
+  @override
+  String get boostWhere => 'Where should it show?';
+
+  @override
+  String get boostKindTopSearch => 'Top of search';
+
+  @override
+  String get boostKindTopSearchDesc =>
+      'First in results for its category and searches';
+
+  @override
+  String get boostKindHome => 'Home feature';
+
+  @override
+  String get boostKindHomeDesc => 'In the Featured row on the home screen';
+
+  @override
+  String get boostKindHighlight => 'Highlight';
+
+  @override
+  String get boostKindHighlightDesc =>
+      'Lime border and badge wherever it appears';
+
+  @override
+  String boostPerDay(Object count) {
+    return '$count coins/day';
+  }
+
+  @override
+  String get boostHowLong => 'How long?';
+
+  @override
+  String boostDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boostEstViews => 'Estimated extra views';
+
+  @override
+  String get boostShownTo => 'Shown to';
+
+  @override
+  String boostShownToCity(String city) {
+    return 'Buyers in $city';
+  }
+
+  @override
+  String get boostShownToAll => 'Buyers everywhere';
+
+  @override
+  String get boostCoinsAfter => 'Your coins after';
+
+  @override
+  String boostShortBy(Object count) {
+    return 'short by $count';
+  }
+
+  @override
+  String get boostFinePrint =>
+      'Boosted listings carry a small \"Sponsored\" tag. If the listing is removed or rejected, unused days come back as coins.';
+
+  @override
+  String boostBuy(Object count) {
+    return 'Boost for $count coins';
+  }
+
+  @override
+  String boostNeedTopUp(Object count) {
+    return 'Need $count coins · Top up';
+  }
+
+  @override
+  String get boostExtends => 'Already boosted: this adds days to it.';
+
+  @override
+  String get boostResultsTitle => 'Boost results';
+
+  @override
+  String get boostStateLive => 'Live';
+
+  @override
+  String get boostStatePaused => 'Paused · days kept';
+
+  @override
+  String get boostStateEnded => 'Ended';
+
+  @override
+  String boostDayOf(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String boostEndsOn(String date) {
+    return 'ends $date';
+  }
+
+  @override
+  String get boostStatViews => 'Views';
+
+  @override
+  String get boostStatChats => 'Chats';
+
+  @override
+  String get boostStatOrders => 'Orders';
+
+  @override
+  String boostVsUsual(String times) {
+    return '$times× usual';
+  }
+
+  @override
+  String get boostViewsPerDay => 'Views per day';
+
+  @override
+  String get boostViewsNote =>
+      'Lime = boosted days. Views are real people only; bots are not counted.';
+
+  @override
+  String get boostPause => 'Pause';
+
+  @override
+  String get boostResume => 'Resume';
+
+  @override
+  String get boostExtend => 'Extend';
+
+  @override
+  String get boostExtendTitle => 'Add days';
+
+  @override
+  String boostRefunded(Object count) {
+    return '$count coins refunded';
+  }
+
+  @override
+  String get boostUnavailable => 'Boosts are not available yet.';
+
+  @override
+  String get boostListingInactive =>
+      'Only a listing that is live can be boosted.';
+
+  @override
+  String get boostEnded => 'This boost has ended.';
+
+  @override
+  String get boostNone =>
+      'No boosts yet. Boost a listing to show it to more buyers.';
+
+  @override
+  String get sellerDashBoost => 'Boost';
 }
