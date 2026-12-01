@@ -94,6 +94,9 @@ class _SplashScreenState extends State<SplashScreen> {
         await auth.syncProfile(role: RemoteConfig.instance.defaultSignupRole);
         await auth.refreshMe();
         profileMissing = false;
+        // On the web this is often where a Google sign-up's profile is born:
+        // the OAuth return reloads the page, so the splash gets here first.
+        auth.noteNewAccount(social: true);
       } catch (_) {
         // Offline: leave it; the next launch or /me repairs it.
       }

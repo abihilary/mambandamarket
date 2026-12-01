@@ -487,6 +487,8 @@
   "inviteRewarded": "Paid",
   "inviteNoneYet": "No invites yet.",
   "inviteLoadError": "Could not load your referrals.",
+  "referralInvitedBy": "Invited by {name}",
+  "@referralInvitedBy": {"placeholders": {"name": {"type": "String"}}},
   "inviteReferredBy": "You joined with a friend’s code.",
   "inviteMilestone": "Bonus: {amount} when you reach {count} referrals.",
   "@inviteMilestone": {"placeholders": {"amount": {}, "count": {}}},

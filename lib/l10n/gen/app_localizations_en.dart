@@ -979,6 +979,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteLoadError => 'Could not load your referrals.';
 
   @override
+  String referralInvitedBy(String name) {
+    return 'Invited by $name';
+  }
+
+  @override
   String get inviteReferredBy => 'You joined with a friend’s code.';
 
   @override

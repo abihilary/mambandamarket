@@ -990,6 +990,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inviteLoadError => 'Impossible de charger vos parrainages.';
 
   @override
+  String referralInvitedBy(String name) {
+    return 'Invité par $name';
+  }
+
+  @override
   String get inviteReferredBy => 'Vous avez rejoint grâce au code d’un ami.';
 
   @override

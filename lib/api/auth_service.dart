@@ -113,6 +113,7 @@ class AuthService {
               await syncProfile(role: metaRole, displayName: signupName);
               await refreshMe();
               needsRoleSelection.value = false;
+              noteNewAccount(social: false);
               if (metaRole == 'individual_seller' || metaRole == 'business') {
                 pendingSubscriptionRole = metaRole;
               }
@@ -123,17 +124,17 @@ class AuthService {
               needsRoleSelection.value = true;
             } else {
               // Not asking: create the profile with the configured role and let
-              // them straight in. `justSignedUpSocially` is what tells the
-              // welcome screen to still offer the referral step — that prompt
-              // used to live on the role screen, and skipping the screen must
-              // not quietly cost referrers their credit.
+              // them straight in. The sync carries any code parked from an
+              // invite link and applies it as the account is born; the notice
+              // tells the shell to say "Invited by X", or to offer the
+              // optional code step when nothing was parked.
               await syncProfile(
                 role: RemoteConfig.instance.defaultSignupRole,
                 displayName: signupName,
               );
               await refreshMe();
               needsRoleSelection.value = false;
-              justSignedUpSocially = true;
+              noteNewAccount(social: true);
             }
           } else {
             needsRoleSelection.value = false;
@@ -189,11 +190,37 @@ class AuthService {
   /// before routing so they don't navigate on a half-resolved session.
   final ValueNotifier<int> signInResolved = ValueNotifier(0);
 
-  /// True for the one sign-in that created a social account, when the
-  /// account-type step was switched off. The referral prompt used to be pushed
-  /// by that step; this is how the screen after sign-in knows to offer it
-  /// instead. Consumed (cleared) by whoever shows it.
-  bool justSignedUpSocially = false;
+  /// What to tell a brand-new account about referrals, once it reaches the
+  /// app: "Invited by X" when its sign-up claimed a code, or the optional
+  /// "Have a referral code?" step for a Google sign-up that arrived without
+  /// one. Set by [noteNewAccount]; shown and cleared by the main shell, which
+  /// every new account lands on whatever route it took — including the web,
+  /// where Google sign-in reloads the page and no auth screen survives to
+  /// show it.
+  final ValueNotifier<ReferralNotice?> referralNotice = ValueNotifier(null);
+
+  /// The verdict on the code sent with the last /auth/sync, if one was sent.
+  SyncReferral? lastSyncReferral;
+  String? _notedNewAccount;
+
+  /// Record what a just-created account should be told. [social] accounts
+  /// never saw the sign-up form's code field, so only they are offered the
+  /// step when no code was claimed — and only while the server says the
+  /// account may still claim one.
+  void noteNewAccount({required bool social}) {
+    // Several places can be the one that creates the profile (the sign-in
+    // handler, the splash, role selection) and on the web two of them race.
+    // The account is new once.
+    final uid = userId;
+    if (uid == null || _notedNewAccount == uid) return;
+    _notedNewAccount = uid;
+    final r = lastSyncReferral;
+    if (r != null && r.ok) {
+      referralNotice.value = ReferralNotice.invited(r.referrerName);
+    } else if (social && (r == null || r.canStillClaim)) {
+      referralNotice.value = const ReferralNotice.askForCode();
+    }
+  }
 
   /// The name Google gave us, kept so the role-selection step can persist it
   /// alongside the chosen role when it finally creates the profile.
@@ -441,7 +468,8 @@ class AuthService {
     needsRoleSelection.value = false;
     pendingOAuthDisplayName = null;
     pendingSubscriptionRole = null;
-    justSignedUpSocially = false;
+    referralNotice.value = null;
+    lastSyncReferral = null;
   }
 
   /// Create/update the caller's profile row. Idempotent — safe on every login.
@@ -452,12 +480,27 @@ class AuthService {
     String? city,
   }) async {
     if (session == null) return;
-    await ApiClient.instance.post('/auth/sync', {
+    // A code parked before the account existed rides along: the server applies
+    // it as the profile is created, the same way for every sign-in method.
+    // On an established account the server refuses it (already referred, or
+    // past the claim window) and the code is dropped.
+    final parked = await pendingReferralCode();
+    final res = await ApiClient.instance.post('/auth/sync', {
       if (displayName != null) 'display_name': displayName,
       if (role != null) 'role': role,
       if (phone != null) 'phone': phone,
       if (city != null) 'city': city,
+      if (parked != null) 'referral_code': parked,
     });
+    final verdict = res is Map ? SyncReferral.fromJson(res['referral']) : null;
+    if (parked != null) {
+      lastSyncReferral = verdict;
+      // An API without referral support says nothing: keep the code for
+      // redeemPendingReferral. Otherwise forget it unless it is worth retrying.
+      if (verdict != null && (verdict.ok || verdict.isFinal)) {
+        await clearPendingReferral();
+      }
+    }
   }
 
   /// Load profile + subscription + entitlements.
@@ -571,15 +614,11 @@ class AuthService {
       // The server reached a verdict. Anything other than "not ready yet" is
       // final — clear the code so this stops running on every launch.
       if (e.code == 'no_profile') {
-        // /auth/sync has not created the profile yet. Sync and try once more;
-        // if that still fails the code stays parked for the next launch.
-        try {
-          await syncProfile();
-          await ApiClient.instance.post('/referrals/apply', {'code': code});
-          accepted = true;
-        } catch (_) {
-          return false; // keep the code
-        }
+        // /auth/sync has not created the profile yet. Keep the code: the sync
+        // that creates the profile carries it and applies it there. Syncing
+        // from here used to create the profile itself — with no role, racing
+        // the sign-in handler that was about to create it with the right one.
+        return false;
       } else if (e.code == 'already_referred') {
         accepted = true; // credited already: nothing left to ask
       }
@@ -591,9 +630,11 @@ class AuthService {
     }
     await prefs.remove(_kPendingReferral);
     // The invite link already credited whoever sent it, so the "Have a
-    // referral code?" step after a Google sign-up has nothing left to ask —
-    // and asking anyway ends in "You have already used a referral code".
-    if (accepted) justSignedUpSocially = false;
+    // referral code?" step has nothing left to ask — and asking anyway ends in
+    // "You have already used a referral code".
+    if (accepted && referralNotice.value is ReferralNoticeAsk) {
+      referralNotice.value = null;
+    }
     return true;
   }
 
@@ -637,4 +678,54 @@ enum GoogleAuthOutcome { session, browserOpened, cancelled, failed }
 
 class _GoogleCancelled implements Exception {
   const _GoogleCancelled();
+}
+
+/// What /auth/sync said about the referral code sent with it.
+class SyncReferral {
+  final bool ok;
+  final String? referrerName;
+  final String? reason;
+
+  /// False only for "not ready yet" refusals worth retrying.
+  final bool isFinal;
+
+  /// Whether the account may still enter a code by hand.
+  final bool canStillClaim;
+
+  const SyncReferral({
+    required this.ok,
+    this.referrerName,
+    this.reason,
+    this.isFinal = true,
+    this.canStillClaim = false,
+  });
+
+  static SyncReferral? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final claim = raw['claim'];
+    return SyncReferral(
+      ok: raw['ok'] == true,
+      referrerName: raw['referrer_name'] as String?,
+      reason: raw['reason'] as String?,
+      isFinal: raw['final'] != false,
+      canStillClaim: claim is Map && claim['eligible'] == true,
+    );
+  }
+}
+
+/// A one-off message for a just-created account. See
+/// [AuthService.referralNotice].
+sealed class ReferralNotice {
+  const ReferralNotice();
+  const factory ReferralNotice.invited(String? referrerName) = ReferralNoticeInvited;
+  const factory ReferralNotice.askForCode() = ReferralNoticeAsk;
+}
+
+class ReferralNoticeInvited extends ReferralNotice {
+  final String? referrerName;
+  const ReferralNoticeInvited(this.referrerName);
+}
+
+class ReferralNoticeAsk extends ReferralNotice {
+  const ReferralNoticeAsk();
 }

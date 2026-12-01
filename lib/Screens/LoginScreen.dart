@@ -9,7 +9,6 @@ import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'ForgotPasswordScreen.dart';
 import 'SignUpScreen.dart';
-import '../Components/ReferalScreen.dart';
 import '../theme/breakpoints.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -48,19 +47,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
       debugPrint('[login] ignoring non-current route listener');
-      return;
-    }
-
-    if (auth.justSignedUpSocially) {
-      debugPrint('[login] routing to social referral prompt');
-      auth.justSignedUpSocially = false;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const ReferralScreen(nextRoute: '/home'),
-        ),
-            (_) => false,
-      );
       return;
     }
 

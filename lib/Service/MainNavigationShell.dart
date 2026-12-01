@@ -16,6 +16,7 @@ import '../Screens/ChatInboxScreen.dart';
 import '../Screens/FavoritesScreen.dart';
 import '../Screens/HomeScreen.dart';
 import '../Screens/MabandaDeliveryHomeScreen.dart';
+import '../Components/referral_notice.dart';
 import '../Components/require_account.dart';
 import '../Components/shipping_button.dart';
 import '../api/shipping_repository.dart';
@@ -66,6 +67,9 @@ class _MainNavigationShellState extends State<MainNavigationShell>
     SavedState.session.addListener(_onSession);
     // A website category link shows the feed (HomeScreen selects it).
     requestedCategory.addListener(_onCategoryRequested);
+    // "Invited by X", or the optional referral-code step, for an account that
+    // was just created — whichever route its sign-up took to get here.
+    _referralNotice.attach();
     _onCategoryRequested();
     // A visitor browsing the web app without an account: no inbox, no
     // notifications, no Home card — each of those is an authenticated call
@@ -98,8 +102,18 @@ class _MainNavigationShellState extends State<MainNavigationShell>
     if (_currentBottomIndex != 0) setState(() => _currentBottomIndex = 0);
   }
 
+  late final ReferralNoticeListener _referralNotice = ReferralNoticeListener(context);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Back on top of the stack (e.g. after the subscription step).
+    _referralNotice.retry();
+  }
+
   @override
   void dispose() {
+    _referralNotice.detach();
     requestedCategory.removeListener(_onCategoryRequested);
     _sweep?.cancel();
     WidgetsBinding.instance.removeObserver(this);

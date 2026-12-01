@@ -299,10 +299,11 @@ class _InviteFriendsScreenState extends State<InviteFriendsScreen> {
                   ),
 
                   // Someone who skipped the code step at sign-up can still
-                  // credit whoever invited them — the server accepts a code
-                  // any time until one has been used. Without this, "Skip for
-                  // now" meant never.
-                  if (s != null && !s.hasReferrer) ...[
+                  // credit whoever invited them, for as long as the server's
+                  // claim window for a new account is open (0095). After that
+                  // the entry point goes: an established account claiming a
+                  // code would pay for a sign-up that never happened.
+                  if (s != null && s.canClaim) ...[
                     const SizedBox(height: 12),
                     Align(
                       alignment: Alignment.centerLeft,

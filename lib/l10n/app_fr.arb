@@ -376,6 +376,8 @@
   "inviteRewarded": "Payés",
   "inviteNoneYet": "Aucune invitation pour l’instant.",
   "inviteLoadError": "Impossible de charger vos parrainages.",
+  "referralInvitedBy": "Invité par {name}",
+  "@referralInvitedBy": {"placeholders": {"name": {"type": "String"}}},
   "inviteReferredBy": "Vous avez rejoint grâce au code d’un ami.",
   "inviteMilestone": "Bonus : {amount} quand vous atteignez {count} parrainages.",
   "inviteCommission": "En plus, {percent} % de chaque paiement d'abonnement de vos amis.",

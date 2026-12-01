@@ -1826,6 +1826,12 @@ abstract class AppLocalizations {
   /// **'Could not load your referrals.'**
   String get inviteLoadError;
 
+  /// No description provided for @referralInvitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by {name}'**
+  String referralInvitedBy(String name);
+
   /// No description provided for @inviteReferredBy.
   ///
   /// In en, this message translates to:
