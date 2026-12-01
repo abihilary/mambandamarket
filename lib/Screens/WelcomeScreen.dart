@@ -295,9 +295,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Existing Account Login Link
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              // Existing Account Login Link. A Wrap, not a Row: at a large
+              // font scale on a narrow phone the two did not fit on one line,
+              // and the Row pushed "Log In" off the edge — the only way in for
+              // someone who already has an account.
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     l10n.alreadyHaveAccount,

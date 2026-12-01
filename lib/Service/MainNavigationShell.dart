@@ -470,7 +470,7 @@ class _MainNavigationShellState extends State<MainNavigationShell>
             if (_showsShippingButton)
               Positioned(
                 right: 16,
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 80,
+                bottom: shippingButtonBottom(context),
                 child: ShippingButton(
                   extended: _shipExtended,
                   onPressed: _openShippingRequest,

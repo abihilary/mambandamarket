@@ -3,18 +3,33 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_tokens.dart';
 import '../theme/breakpoints.dart';
+import 'safe_bottom.dart';
 
-/// Bottom clearance a feed showing the shipping button must reserve.
+/// Where the shipping button's bottom edge sits, measured up from the bottom
+/// of the screen.
 ///
-/// The 96 every scrollable already carries was sized for the bar and the
-/// publish disc. This sits above that, so without the extra the last row of
-/// the grid stays permanently half-covered.
+/// The bar is 68 tall and the publish disc (radius 28) is centred on its top
+/// edge, so the disc reaches 96 above the system bar. The button starts 8
+/// above that. At 80 it overlapped the disc by 16, which only stayed hidden
+/// while the label was short — at a large font size "Ship for me" ran under
+/// the disc.
+double shippingButtonBottom(BuildContext context) => systemBarInset(context) + 104;
+
+/// Bottom clearance a feed showing the shipping button must reserve, and the
+/// height above which anything else floating in that corner must sit: the
+/// button's top edge (48 tall) plus a margin.
+///
+/// Measured with [systemBarInset], never `MediaQuery.viewPaddingOf`: the tabs
+/// live inside the shell's Scaffold, which zeroes viewPadding for its body,
+/// while the button itself is positioned from outside it. The two used to
+/// disagree by the height of the system bar, and on a three-button phone the
+/// scroll-to-top button sat on top of this one.
 ///
 /// Beside the desktop sidebar there is neither: Ship lives in the sidebar.
 double shippingButtonClearance(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= Breakpoints.wide
         ? 32
-        : MediaQuery.viewPaddingOf(context).bottom + 140;
+        : shippingButtonBottom(context) + 48 + 12;
 
 /// The way in to asking us to ship something.
 ///

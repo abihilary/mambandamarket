@@ -354,13 +354,16 @@ class _IndividualSellerOnboardingScreenState
                 ),
                 const SizedBox(height: 28),
 
-                // SUBMIT BUTTON
+                // SUBMIT BUTTON. At least 52 tall rather than exactly 52: at
+                // a large font size the label wraps to two lines, and a fixed
+                // height cut the second one off.
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _submitOnboarding,
                     style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       backgroundColor: scheme.primary,
                       foregroundColor: scheme.onPrimary,
                       shape: RoundedRectangleBorder(
