@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../Components/VerifiedBadge.dart';
+import '../Components/courier_card.dart';
+import '../api/courier_model.dart';
 import '../Components/local_image.dart';
 import '../Components/saved_note.dart';
 import '../Screens/PublicProfileScreen.dart';
@@ -115,6 +117,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   /// A tap on a ship button is in flight — it fetches the full listing first.
   bool _fetchingListing = false;
 
+  /// Who is delivering what this thread is about — the buyer's own shipping
+  /// request, when there is one. Null hides the card.
+  ChatCourier? _courier;
+
   String get _myId => AuthService.instance.userId ?? '';
 
   @override
@@ -144,6 +150,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     _startPoll();
     _sync(markRead: true);
     _watchShares();
+    _loadCourier();
     _readShipPromptDismissal();
   }
 
@@ -839,6 +846,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
               ),
             ),
 
+          if (_courier != null) CourierCard(courier: _courier!),
+
           // The messages below are what the device had: say why they could
           // not be brought up to date. Renders nothing once a sync succeeds.
           if (!_isLoading && _error == null && _messages.isNotEmpty)
@@ -1160,6 +1169,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   /// Fetching the real one is what makes arriving from a chat prefill exactly
   /// what arriving from the product page prefills. A failed fetch falls back
   /// to the trimmed row rather than making them start from nothing.
+  /// Only the buyer has a request to show; the server enforces it too.
+  Future<void> _loadCourier() async {
+    if (widget.conversation.role != 'buyer' || widget.conversation.isSupport) return;
+    final c = await fetchChatCourier(widget.conversation.id);
+    if (mounted && c != null) setState(() => _courier = c);
+  }
+
   Future<Listing?> _fullListing() async {
     final partial = widget.conversation.listing;
     if (partial == null) return null;

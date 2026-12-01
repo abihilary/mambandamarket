@@ -4103,4 +4103,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatRiderLabel => '🛵 Livreur';
+
+  @override
+  String get chatCourierTitle => 'Votre livraison';
+
+  @override
+  String get chatCourierHouse => 'Mambanda Livraison';
+
+  @override
+  String get chatCourierCompany => 'Société de livraison';
+
+  @override
+  String chatCourierPromise(String date) {
+    return 'Prévu d\'ici le $date';
+  }
+
+  @override
+  String chatCourierDeliveredOn(String date) {
+    return 'Livré le $date';
+  }
+
+  @override
+  String chatCourierLastPlace(String place) {
+    return 'Dernière position : $place';
+  }
+
+  @override
+  String get chatCourierTrack => 'Suivre';
+
+  @override
+  String get chatCourierCall => 'Appeler';
+
+  @override
+  String get chatCourierProduct => 'Produit';
+
+  @override
+  String get chatCourierNoContact =>
+      'Cette société n\'a pas encore indiqué de numéro. Suivez la livraison ou écrivez-nous ici.';
 }

@@ -1719,5 +1719,15 @@
   "shipCarrierBooked": "Réservé avec {name}. Elle va confirmer sous peu.",
   "shipCarrierUnavailable": "Cette société ne peut plus prendre ce trajet. Choisissez une autre option.",
   "shipSummaryCarrier": "Société de livraison",
-  "chatRiderLabel": "🛵 Livreur"
+  "chatRiderLabel": "🛵 Livreur",
+  "chatCourierTitle": "Votre livraison",
+  "chatCourierHouse": "Mambanda Livraison",
+  "chatCourierCompany": "Société de livraison",
+  "chatCourierPromise": "Prévu d'ici le {date}",
+  "chatCourierDeliveredOn": "Livré le {date}",
+  "chatCourierLastPlace": "Dernière position : {place}",
+  "chatCourierTrack": "Suivre",
+  "chatCourierCall": "Appeler",
+  "chatCourierProduct": "Produit",
+  "chatCourierNoContact": "Cette société n'a pas encore indiqué de numéro. Suivez la livraison ou écrivez-nous ici."
 }

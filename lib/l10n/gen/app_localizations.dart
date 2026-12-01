@@ -7075,6 +7075,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'🛵 Rider'**
   String get chatRiderLabel;
+
+  /// No description provided for @chatCourierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your delivery'**
+  String get chatCourierTitle;
+
+  /// No description provided for @chatCourierHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda Delivery'**
+  String get chatCourierHouse;
+
+  /// No description provided for @chatCourierCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery company'**
+  String get chatCourierCompany;
+
+  /// No description provided for @chatCourierPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected by {date}'**
+  String chatCourierPromise(String date);
+
+  /// No description provided for @chatCourierDeliveredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered {date}'**
+  String chatCourierDeliveredOn(String date);
+
+  /// No description provided for @chatCourierLastPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen: {place}'**
+  String chatCourierLastPlace(String place);
+
+  /// No description provided for @chatCourierTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get chatCourierTrack;
+
+  /// No description provided for @chatCourierCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get chatCourierCall;
+
+  /// No description provided for @chatCourierProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get chatCourierProduct;
+
+  /// No description provided for @chatCourierNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'This company has not listed a phone number yet. Track the delivery or write to us here.'**
+  String get chatCourierNoContact;
 }
 
 class _AppLocalizationsDelegate

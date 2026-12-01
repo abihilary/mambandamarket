@@ -4039,4 +4039,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatRiderLabel => '🛵 Rider';
+
+  @override
+  String get chatCourierTitle => 'Your delivery';
+
+  @override
+  String get chatCourierHouse => 'Mambanda Delivery';
+
+  @override
+  String get chatCourierCompany => 'Delivery company';
+
+  @override
+  String chatCourierPromise(String date) {
+    return 'Expected by $date';
+  }
+
+  @override
+  String chatCourierDeliveredOn(String date) {
+    return 'Delivered $date';
+  }
+
+  @override
+  String chatCourierLastPlace(String place) {
+    return 'Last seen: $place';
+  }
+
+  @override
+  String get chatCourierTrack => 'Track';
+
+  @override
+  String get chatCourierCall => 'Call';
+
+  @override
+  String get chatCourierProduct => 'Product';
+
+  @override
+  String get chatCourierNoContact =>
+      'This company has not listed a phone number yet. Track the delivery or write to us here.';
 }

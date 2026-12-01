@@ -2174,5 +2174,18 @@
   "@shipCarrierBooked": {"placeholders": {"name": {"type": "String"}}},
   "shipCarrierUnavailable": "This company can no longer take this route. Choose another option.",
   "shipSummaryCarrier": "Delivery company",
-  "chatRiderLabel": "🛵 Rider"
+  "chatRiderLabel": "🛵 Rider",
+  "chatCourierTitle": "Your delivery",
+  "chatCourierHouse": "Mambanda Delivery",
+  "chatCourierCompany": "Delivery company",
+  "chatCourierPromise": "Expected by {date}",
+  "@chatCourierPromise": {"placeholders": {"date": {"type": "String"}}},
+  "chatCourierDeliveredOn": "Delivered {date}",
+  "@chatCourierDeliveredOn": {"placeholders": {"date": {"type": "String"}}},
+  "chatCourierLastPlace": "Last seen: {place}",
+  "@chatCourierLastPlace": {"placeholders": {"place": {"type": "String"}}},
+  "chatCourierTrack": "Track",
+  "chatCourierCall": "Call",
+  "chatCourierProduct": "Product",
+  "chatCourierNoContact": "This company has not listed a phone number yet. Track the delivery or write to us here."
 }
