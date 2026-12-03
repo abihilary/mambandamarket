@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../Components/exit_leading.dart';
 import '../Components/brand_bag.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -136,6 +137,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = context.l10n;
 
     return Scaffold(
+      // Back to wherever sign-in was asked from; when it is the only screen
+      // (after sign-up's "I have an account"), to the start.
+      appBar: AppBar(
+        leading: exitLeading(context, to: signedOutHome),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
       body: ContentFrame(
         maxWidth: Breakpoints.auth,
         child: SafeArea(

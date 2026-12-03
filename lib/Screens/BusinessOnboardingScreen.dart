@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../Components/exit_leading.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../api/api_client.dart';
@@ -198,6 +199,7 @@ class _BusinessOnboardingScreenState extends State<BusinessOnboardingScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: exitLeading(context),
         title: Text(l10n.onbBizTitle),
         elevation: 0,
       ),

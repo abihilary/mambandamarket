@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../Components/exit_leading.dart';
 
 import '../api/auth_service.dart';
 import '../l10n/l10n.dart';
@@ -92,6 +93,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        // The first step after a Google sign-up: no profile exists yet, so the
+        // way out is signing out, not the home feed.
+        leading: exitLeading(context, onExit: () => exitBySigningOut(context)),
         title: Text(context.l10n.roleAppBarTitle),
         elevation: 0,
       ),

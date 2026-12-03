@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../Components/exit_leading.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -115,6 +116,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: exitLeading(context),
         title: Text(context.l10n.subSelectPlan),
         elevation: 0,
       ),

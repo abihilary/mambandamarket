@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../Components/exit_leading.dart';
 import 'package:image_picker/image_picker.dart';
 import '../DashBoards/SellerDashboardScreen.dart';
 import '../api/auth_service.dart';
@@ -176,6 +177,7 @@ class _IndividualSellerOnboardingScreenState
 
     return Scaffold(
       appBar: AppBar(
+        leading: exitLeading(context),
         title: Text(context.l10n.onbIndAppBarTitle),
         elevation: 0,
       ),
