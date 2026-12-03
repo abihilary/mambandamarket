@@ -15,7 +15,7 @@ limit. Paste per language.
 
 ## fr-FR
 
-- Livraison directe : depuis un produit, prix et délais s'affichent pour votre adresse enregistrée.
+- Livraison directe : depuis un produit, prix et délais s'affichent pour votre adresse.
 - Enregistrez vos adresses : cherchez quartier, rue ou repère, puis ajustez l'épingle.
 - Voyez ce que vous payez à la porte : article, livraison, total.
 - Les boutiques peuvent laisser le livreur encaisser l'article et être payées après livraison.
