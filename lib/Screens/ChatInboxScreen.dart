@@ -283,8 +283,12 @@ class ChatInboxScreenState extends State<ChatInboxScreen> {
                                   child: ListView.separated(
                                     // Clearance for the docked publish button.
                                     // Plus the system bar (edge-to-edge).
+                                    // Plus one spare row: some phones report
+                                    // a short inset, and the last chat must
+                                    // never sit under the bar.
                                     padding: EdgeInsets.only(
-                                        bottom: shellBottomClearance(context)),
+                                        bottom:
+                                            shellBottomClearance(context) + 72),
                                     itemCount: visible.length,
                                     separatorBuilder: (_, __) =>
                                         const Divider(height: 1),
