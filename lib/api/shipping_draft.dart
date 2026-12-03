@@ -66,12 +66,6 @@ class ShippingDraft {
   List<ShippingField> get missing {
     final out = <ShippingField>[];
 
-    // On-screen order: the route comes first now, then the item, then who to
-    // call. Each step's Continue only looks at its own slice (see stepFields),
-    // so the route can never be skipped just because no path is chosen yet.
-    if (fromLocation.trim().isEmpty) out.add(ShippingField.from);
-    if (toLocation.trim().isEmpty) out.add(ShippingField.to);
-
     if (source == null) {
       // The chooser owns the item step until a path is picked; listing the
       // category and size under it would be shouting at somebody who has not
@@ -99,6 +93,11 @@ class ShippingDraft {
         out.add(ShippingField.sizeCustom);
       }
     }
+
+    // The ends are picked on the price step, after the item. Each step's
+    // Continue only looks at its own slice (see stepFields).
+    if (fromLocation.trim().isEmpty) out.add(ShippingField.from);
+    if (toLocation.trim().isEmpty) out.add(ShippingField.to);
 
     if (contactPhone.trim().length < 6) out.add(ShippingField.phone);
 
@@ -136,17 +135,17 @@ class ShippingDraft {
       );
 }
 
-/// The four screens the form is split across.
-enum ShippingStep { route, item, quote, confirm }
+/// The three screens the form is split across. There is no route step: the
+/// ends are picked on the price step (Map 0), where the answer is.
+enum ShippingStep { item, quote, confirm }
 
 /// Which fields each step is responsible for.
 ///
 /// Every [ShippingField] appears here exactly once — a test holds that — so
 /// the step you are on and [ShippingDraft.missing] can never disagree about
-/// whether you may continue. The quote step owns nothing: it is a choice, and
-/// a route the catalogue cannot price is still allowed through.
+/// whether you may continue. The quote step owns the two ends; the option is
+/// a choice, and a route nobody can price is still allowed through.
 const stepFields = <ShippingStep, List<ShippingField>>{
-  ShippingStep.route: [ShippingField.from, ShippingField.to],
   ShippingStep.item: [
     ShippingField.source,
     ShippingField.item,
@@ -154,7 +153,7 @@ const stepFields = <ShippingStep, List<ShippingField>>{
     ShippingField.size,
     ShippingField.sizeCustom,
   ],
-  ShippingStep.quote: [],
+  ShippingStep.quote: [ShippingField.from, ShippingField.to],
   ShippingStep.confirm: [ShippingField.phone],
 };
 

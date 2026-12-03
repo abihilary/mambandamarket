@@ -121,6 +121,11 @@
       font-size: 20px; line-height: 1; padding: 2px 4px; cursor: pointer;
     }
   </style>
+  <!-- Cropper.js: the crop & rotate screen for listing photos
+       (image_cropper_for_web). Deferred, so it never holds up the first
+       paint; it is only needed once a seller edits a photo. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.css" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 </head>
 <body>
   <div id="boot">

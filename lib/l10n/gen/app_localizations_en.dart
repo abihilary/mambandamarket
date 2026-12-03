@@ -4760,4 +4760,530 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellerDashBoost => 'Boost';
+
+  @override
+  String get addrPickTitle => 'Choose a place';
+
+  @override
+  String get addrPickToTitle => 'Where should it go?';
+
+  @override
+  String get addrPickFromTitle => 'Where is it now?';
+
+  @override
+  String get addrSearchHint => 'Quarter, street or landmark';
+
+  @override
+  String get addrUseMyLocation => 'Use my location';
+
+  @override
+  String get addrLocating => 'Finding you…';
+
+  @override
+  String get addrLocationFailed =>
+      'Couldn\'t get your location. Search for the place instead.';
+
+  @override
+  String get addrSaved => 'Saved addresses';
+
+  @override
+  String get addrNoResults =>
+      'Nothing found. Try another spelling or a landmark nearby.';
+
+  @override
+  String addrSuggest(String name) {
+    return 'Not listed? Suggest “$name”';
+  }
+
+  @override
+  String get addrSuggested => 'Thanks. We\'ll add it after a quick check.';
+
+  @override
+  String get addrMovePin => 'Move the map to put the pin on the door';
+
+  @override
+  String get addrFinding => 'Finding the place…';
+
+  @override
+  String get addrStreet => 'Street (optional)';
+
+  @override
+  String get addrDetails => 'Directions for the rider';
+
+  @override
+  String get addrDetailsHint => 'Behind the Total station, blue gate';
+
+  @override
+  String get addrSaveAs => 'Save as';
+
+  @override
+  String get addrHome => 'Home';
+
+  @override
+  String get addrWork => 'Work';
+
+  @override
+  String get addrShop => 'Shop';
+
+  @override
+  String get addrDontSave => 'Don\'t save';
+
+  @override
+  String get addrUseThis => 'Use this place';
+
+  @override
+  String get addrChange => 'Change';
+
+  @override
+  String get addrBookTitle => 'My addresses';
+
+  @override
+  String get addrBookSubtitle => 'Home, work and other places you send to';
+
+  @override
+  String get addrAdd => 'Add an address';
+
+  @override
+  String get addrEmpty =>
+      'No saved addresses yet. Save Home or Work and delivery prices show in one tap.';
+
+  @override
+  String get addrDefault => 'Default';
+
+  @override
+  String get addrMakeDefault => 'Make default';
+
+  @override
+  String get addrEdit => 'Edit';
+
+  @override
+  String get addrDelete => 'Delete';
+
+  @override
+  String get addrDeleteConfirm => 'Delete this address?';
+
+  @override
+  String get addrCancel => 'Cancel';
+
+  @override
+  String get addrSaveFailed => 'Couldn\'t save the address. Try again.';
+
+  @override
+  String get addrShopPickupTitle => 'Shop pickup address';
+
+  @override
+  String get addrShopPickupHint => 'Where riders collect your orders';
+
+  @override
+  String get addrShopPickupNotSet => 'Not set: buyers only see your city';
+
+  @override
+  String get addrShopPickupSaved => 'Pickup address saved';
+
+  @override
+  String get addrOffline => 'The map needs a connection. You can still search.';
+
+  @override
+  String shipFromShop(String place) {
+    return 'Seller\'s shop · $place';
+  }
+
+  @override
+  String get shipFromSeller => 'From the seller';
+
+  @override
+  String get shipChooseTo => 'Choose where it goes';
+
+  @override
+  String get shipChooseFrom => 'Choose where it is';
+
+  @override
+  String get shipOptionsTitle => 'Ways to send it';
+
+  @override
+  String get shipOptionsIntro =>
+      'Prices are paid on delivery. The time is a promise from the carrier.';
+
+  @override
+  String get shipBadgeRecommended => 'Recommended';
+
+  @override
+  String get shipBadgeCheapest => 'Cheapest';
+
+  @override
+  String get shipBadgeFastest => 'Fastest';
+
+  @override
+  String get shipBadgeSellerCourier => 'Seller\'s courier';
+
+  @override
+  String shipDiscountLine(String label, String amount) {
+    return '$label: −$amount';
+  }
+
+  @override
+  String shipItemLine(String item, String size) {
+    return '$item · $size';
+  }
+
+  @override
+  String get shipEditItem => 'Change item or size';
+
+  @override
+  String get shipManualOption => 'Ask the desk for a price';
+
+  @override
+  String get shipNoPriceYet =>
+      'No instant price for this route yet. The desk replies in the chat, usually within the hour.';
+
+  @override
+  String get shipReceiverTitle => 'Who receives it';
+
+  @override
+  String get shipReceiverNameLabel => 'Receiver\'s name';
+
+  @override
+  String get shipReceiverPhoneLabel => 'Receiver\'s phone';
+
+  @override
+  String get shipRiderDirectionsLabel => 'Directions for the rider';
+
+  @override
+  String get shipRiderDirectionsHint =>
+      'Optional: gate colour, floor, a landmark nearby';
+
+  @override
+  String get shipSenderTitle => 'Who hands it over';
+
+  @override
+  String get shipSellerContactTitle => 'Seller\'s contact (optional)';
+
+  @override
+  String get shipPickupDirectionsLabel => 'Directions at pickup';
+
+  @override
+  String get shipPickupDirectionsHint =>
+      'Optional: shop name, stall number, a landmark';
+
+  @override
+  String get shipDeliverTo => 'Delivering to';
+
+  @override
+  String get shipPickUpFrom => 'Picking up from';
+
+  @override
+  String get createPhotoTapToEdit =>
+      'Tap a photo to crop, rotate or adjust it.';
+
+  @override
+  String get createPhotoEdit => 'Edit photo';
+
+  @override
+  String get createPhotoEditLoadFailed =>
+      'Could not open this photo for editing.';
+
+  @override
+  String get createPhotoEditHint =>
+      'Tap a photo to edit it. Hold and drag to reorder; the first one is the cover.';
+
+  @override
+  String get createPreview => 'Preview';
+
+  @override
+  String get createPreviewNote => 'This is how buyers will see your listing.';
+
+  @override
+  String get createPreviewBack => 'Back to edit';
+
+  @override
+  String get createPreviewPublish => 'Publish';
+
+  @override
+  String get createShowExample => 'Show me a good example';
+
+  @override
+  String get exampleTitle => 'A good listing';
+
+  @override
+  String exampleIntro(String category) {
+    return 'What a strong listing in $category looks like, next to yours.';
+  }
+
+  @override
+  String get exampleIntroGeneric =>
+      'What a strong listing looks like, next to yours.';
+
+  @override
+  String get exampleGood => 'Example';
+
+  @override
+  String get exampleYours => 'Your draft';
+
+  @override
+  String get exampleNotYet => 'Not filled in yet';
+
+  @override
+  String get examplePrice => 'Price';
+
+  @override
+  String get photoEditorCrop => 'Crop & rotate';
+
+  @override
+  String get photoEditorAdjust => 'Brightness & contrast';
+
+  @override
+  String get photoEditorAi => 'AI editing';
+
+  @override
+  String get photoEditorRemoveBg => 'Remove background';
+
+  @override
+  String get photoEditorEnhance => 'Enhance';
+
+  @override
+  String get photoEditorComingSoon => 'Coming soon';
+
+  @override
+  String get photoEditorDone => 'Use photo';
+
+  @override
+  String get photoEditorFailed => 'Could not save the edited photo.';
+
+  @override
+  String get shipPayTitle => 'What you\'ll pay';
+
+  @override
+  String get shipPayItem => 'Item';
+
+  @override
+  String get shipPayDelivery => 'Delivery';
+
+  @override
+  String get shipPayItemAgreed => 'As agreed with the seller';
+
+  @override
+  String get shipPayTotalDoor => 'Total at your door';
+
+  @override
+  String get shipPayDoorNote =>
+      'Cash or MoMo to the rider when it arrives. Nothing to pay before.';
+
+  @override
+  String get shipPayDoorNoteAgreed =>
+      'At your door you pay the rider the delivery plus the item price you agreed with the seller. Nothing to pay before.';
+
+  @override
+  String get shipPayDeliveryLater =>
+      'The desk confirms the delivery price in the chat. You still pay the item and the delivery together at your door.';
+
+  @override
+  String get shipWhenTitle => 'When you pay';
+
+  @override
+  String get shipWhenNow => 'Now: nothing to pay';
+
+  @override
+  String get shipWhenPickup => 'Pickup: the rider collects it from the seller';
+
+  @override
+  String shipWhenDoor(String amount) {
+    return 'At your door: you pay $amount and check the item';
+  }
+
+  @override
+  String get shipWhenDoorAgreed =>
+      'At your door: you pay the delivery and the item, then check it';
+
+  @override
+  String shipConfirmPayDoor(String amount) {
+    return 'Confirm · pay $amount at the door';
+  }
+
+  @override
+  String get photoEditorApplyCrop => 'Crop';
+
+  @override
+  String get photoEditorRotateLeft => 'Rotate left';
+
+  @override
+  String get photoEditorRotateRight => 'Rotate right';
+
+  @override
+  String get photoEditorAspectFree => 'Free';
+
+  @override
+  String get photoEditorAspectSquare => 'Square';
+
+  @override
+  String get photoEditorReset => 'Reset';
+
+  @override
+  String get photoEditorBrightness => 'Brightness';
+
+  @override
+  String get photoEditorContrast => 'Contrast';
+
+  @override
+  String get exampleCoverCaption =>
+      'Cover photo: one item, centred, plain light background, daylight.';
+
+  @override
+  String get shipPayItemDirect => 'Paid to the seller directly';
+
+  @override
+  String get shipPayCashFee => 'Cash handling';
+
+  @override
+  String get shipPayDirectNote =>
+      'The rider collects only the delivery. Pay the seller as you agreed with them. Mambanda can\'t refund money paid outside the app.';
+
+  @override
+  String shipWhenDoorDeliveryOnly(String amount) {
+    return 'At your door: you pay $amount for the delivery';
+  }
+
+  @override
+  String get shipWayTitle => 'How do you want to pay for the item?';
+
+  @override
+  String get shipWayDoor => 'At the door';
+
+  @override
+  String get shipWayDoorBody =>
+      'Cash or MoMo to the rider. Mambanda pays the seller after.';
+
+  @override
+  String get shipWayDirect => 'I pay the seller directly';
+
+  @override
+  String get shipWayDirectBody =>
+      'The rider collects only the delivery. Mambanda can\'t refund money paid outside the app.';
+
+  @override
+  String get payModeTitle => 'Get paid for deliveries';
+
+  @override
+  String get payModeHint => 'How buyers pay for items a rider brings them';
+
+  @override
+  String get payModeNotSet => 'Not set: buyers pay you directly';
+
+  @override
+  String get payModeSelfShort => 'Buyers pay you directly';
+
+  @override
+  String payModeCollectsTo(String number) {
+    return 'Mambanda collects for you · paid to $number';
+  }
+
+  @override
+  String get payModeIntro =>
+      'Buyers far away can only order from you if they know how to pay. Choose how you get your money when a rider delivers your product.';
+
+  @override
+  String get payModeCollect => 'Mambanda collects for me';
+
+  @override
+  String get payModeCollectBody =>
+      'The rider collects the item price at the buyer\'s door. Mambanda sends it to your mobile money within 24 hours of delivery.';
+
+  @override
+  String get payModeRecommended => 'Recommended';
+
+  @override
+  String get payModeSelf => 'I\'ll arrange payment myself';
+
+  @override
+  String get payModeSelfBody =>
+      'Buyers pay you directly, before or at pickup. The rider collects only the delivery. Fewer buyers will order.';
+
+  @override
+  String get payModeNumberLabel => 'MTN MoMo or Orange Money number';
+
+  @override
+  String get payModeNumberHelp =>
+      'Where Mambanda sends the money it collects for you';
+
+  @override
+  String get payModeNumberKeep => 'Leave empty to keep this number';
+
+  @override
+  String get payModeNameLabel => 'Name on the account (optional)';
+
+  @override
+  String get payModeNumberRequired => 'Enter the number Mambanda should pay';
+
+  @override
+  String get payModeNumberInvalid =>
+      'That isn\'t an MTN or Orange mobile number';
+
+  @override
+  String get payModeSave => 'Save';
+
+  @override
+  String get payModeSaved => 'Payment settings saved';
+
+  @override
+  String get payModeNudge =>
+      'Let Mambanda collect for you so buyers can pay at the door';
+
+  @override
+  String get sellerDeliveriesTitle => 'Delivery orders';
+
+  @override
+  String get sellerDeliveriesHint =>
+      'Pickup codes and your money for each delivery';
+
+  @override
+  String get sellerDeliveriesEmpty =>
+      'No deliveries from your shop yet. When a buyer books one, it appears here with its pickup code.';
+
+  @override
+  String get sellerDeliveryDoorChip => '💵 Buyer pays at the door';
+
+  @override
+  String get sellerDeliveryDirectChip => '🤝 Buyer pays you directly';
+
+  @override
+  String get sellerDeliveryCodeLabel =>
+      'Hand the item only to the rider who shows this code';
+
+  @override
+  String get sellerDeliveryItem => 'Item price';
+
+  @override
+  String get sellerDeliveryFee => 'Mambanda fee';
+
+  @override
+  String get sellerDeliveryYouGet => 'You receive';
+
+  @override
+  String get sellerDeliveryAfter => 'Paid within 24 h of delivery';
+
+  @override
+  String get sellerDeliveryDue => 'Delivered: payment on its way';
+
+  @override
+  String get sellerDeliveryPaid => 'Paid';
+
+  @override
+  String get sellerDeliveryCancelled => 'Not delivered: nothing is owed';
+
+  @override
+  String sellerDeliveryTo(String number) {
+    return 'to $number';
+  }
+
+  @override
+  String get sellerDeliveryNoCash => 'Don\'t take money from the rider.';
+
+  @override
+  String get sellerDeliveryDirectNote =>
+      'The buyer pays you directly. Make sure you\'re paid before you hand it over.';
+
+  @override
+  String get exampleFeed => 'In the feed';
+
+  @override
+  String get exampleNoCover => 'No cover photo yet';
 }

@@ -146,6 +146,13 @@
                 <data android:pathPrefix="/c/"/>
             </intent-filter>
         </activity>
+        <!-- The photo cropper behind "Crop & rotate" on a listing photo
+             (image_cropper -> uCrop). It is its own activity and must be
+             declared, or opening the cropper crashes. -->
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
         <!-- Push: the channel and icon the system uses for a notification that
              arrives while the app is not running, which is when FCM — not our
              code — is what puts it in the shade. 'messages' is created at

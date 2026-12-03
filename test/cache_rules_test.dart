@@ -12,7 +12,7 @@ void main() {
   group('every write in lib/ has a rule', () {
     // `.post('/x/$id'`, `.patch(\n  '/x'`, `.delete('/x/${a.b}'`; not the
     // saved-read store's own patch.
-    final call = RegExp(r'''(?<!OfflineCache)\.(post|patch|delete)\(\s*(['"])(/[^'"]*)\2''');
+    final call = RegExp(r'''(?<!OfflineCache)\.(post|put|patch|delete)\(\s*(['"])(/[^'"]*)\2''');
 
     Set<(String, String)> scan() {
       final found = <(String, String)>{};
@@ -55,6 +55,9 @@ void main() {
         ('POST', '/me/coins/topups'), ('POST', '/me/coins/convert'), ('POST', '/me/coins/boosts'),
         ('POST', '/me/coins/boosts/x1/pause'), ('POST', '/me/coins/boosts/x1/resume'),
         ('POST', '/me/coins/boosts/x1/extend'),
+        ('POST', '/shipping/quotes'), ('POST', '/carrier/book'), ('POST', '/me/addresses'),
+        ('PATCH', '/me/addresses/x1'), ('DELETE', '/me/addresses/x1'), ('PUT', '/me/store/pickup-address'), ('PUT', '/me/store/delivery-payment'),
+        ('POST', '/places/proposals'),
       ];
       final found = scan();
       for (final (method, path) in inventory) {

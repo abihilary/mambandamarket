@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'models.dart';
+import 'places.dart' show QuoteEnd;
 import 'shipping_model.dart';
 
 /// Asking us to ship something.
@@ -67,6 +68,10 @@ class ShippingRepository {
     String? fromPlace,
     String? toPlace,
     String? tier,
+    QuoteEnd? fromEnd,
+    QuoteEnd? toEnd,
+    String? serviceLevel,
+    String? itemPayment,
     String? contactName,
     required String contactPhone,
     String? deliveryAddress,
@@ -94,6 +99,12 @@ class ShippingRepository {
       if (fromPlace != null && fromPlace.isNotEmpty) 'from_place': fromPlace,
       if (toPlace != null && toPlace.isNotEmpty) 'to_place': toPlace,
       if (tier != null && tier.isNotEmpty) 'tier': tier,
+      // Map 0 (1.0.52+): the ends as places or saved addresses, and the desk
+      // speed picked from POST /shipping/quotes. The server re-prices it.
+      if (fromEnd != null && !fromEnd.isEmpty) 'from_end': fromEnd.toJson(),
+      if (toEnd != null && !toEnd.isEmpty) 'to_end': toEnd.toJson(),
+      if (serviceLevel != null && serviceLevel.isNotEmpty) 'service_level': serviceLevel,
+      'item_payment': ?itemPayment,
       if (contactName != null && contactName.isNotEmpty) 'contact_name': contactName,
       'contact_phone': contactPhone,
       if (deliveryAddress != null && deliveryAddress.isNotEmpty) 'delivery_address': deliveryAddress,
@@ -161,8 +172,13 @@ class ShippingRepository {
     required String itemTitle,
     String? itemDescription,
     required String sizeKey,
-    required String fromPlace,
-    required String toPlace,
+    String? fromPlace,
+    String? toPlace,
+    QuoteEnd? fromEnd,
+    QuoteEnd? toEnd,
+    String? serviceLevel,
+    String? itemPayment,
+    int? codAmountCents,
     String? pickupAddress,
     String? pickupContactName,
     String? pickupPhone,
@@ -179,8 +195,13 @@ class ShippingRepository {
       'item_title': itemTitle.length > 200 ? itemTitle.substring(0, 200) : itemTitle,
       if (opt(itemDescription) != null) 'item_description': opt(itemDescription),
       'size_key': sizeKey,
-      'from_place': fromPlace,
-      'to_place': toPlace,
+      if (opt(fromPlace) != null) 'from_place': opt(fromPlace),
+      if (opt(toPlace) != null) 'to_place': opt(toPlace),
+      if (fromEnd != null && !fromEnd.isEmpty) 'from_end': fromEnd.toJson(),
+      if (toEnd != null && !toEnd.isEmpty) 'to_end': toEnd.toJson(),
+      if (opt(serviceLevel) != null) 'service_level': opt(serviceLevel),
+      'item_payment': ?itemPayment,
+      if (codAmountCents != null && codAmountCents > 0) 'cod_amount_cents': codAmountCents,
       if (opt(pickupAddress) != null) 'pickup_address': opt(pickupAddress),
       if (opt(pickupContactName) != null) 'pickup_contact_name': opt(pickupContactName),
       if (opt(pickupPhone) != null) 'pickup_phone': opt(pickupPhone),

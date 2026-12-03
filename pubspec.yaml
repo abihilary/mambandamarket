@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.51+57
+version: 1.0.52+58
 
 environment:
   sdk: ^3.12.2
@@ -69,6 +69,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^8.2.0
   image_picker: ^1.2.3
+  # Crop and rotate a picked photo before it is uploaded: uCrop on Android
+  # (needs UCropActivity in AndroidManifest.xml), TOCropViewController on iOS,
+  # Cropper.js on web (its script and stylesheet are in web/index.html).
+  image_cropper: ^12.2.1
   # XFile: one file type that means something on both a phone and in a
   # browser. Comes in with image_picker anyway; declared so the import is
   # not relying on somebody else's transitive dependency.
@@ -109,6 +113,8 @@ dependencies:
   # Dart, so it works on web; already resolved through other packages.
   crypto: ^3.0.7
   flutter_staggered_grid_view: ^0.7.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -166,6 +172,9 @@ flutter:
     # icon-sized slot. Vector source alongside it.
     - assets/brand/bag.png
     - assets/icon/icon.png
+    # One clean cover photo per category for "Show me a good example"
+    # (Unsplash License; credits in lib/api/listing_examples.dart).
+    - assets/listing_examples/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

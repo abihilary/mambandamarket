@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
@@ -16,7 +17,12 @@ import '../api/repositories.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
+import '../Components/ItemDetailScreen.dart';
 import '../Components/category_icons.dart';
+import '../Components/listing_example_sheet.dart';
+import '../Components/photo_editor.dart';
+import '../api/auth_service.dart';
+import '../api/listing_examples.dart';
 import '../Components/category_picker.dart';
 import '../Components/local_image.dart';
 import '../Components/safe_bottom.dart';
@@ -37,11 +43,37 @@ class CreateListingScreen extends StatefulWidget {
 /// GET /listings/:id/images — the dashboards hand over display URLs and
 /// nothing else. Without an id a photo can be shown but not removed, so the
 /// remove button is hidden rather than pretending the removal worked.
-class _ExistingImage {
+///
+/// Photos are one ordered list now, existing and new together, so the seller
+/// can drag any of them to the front. A photo edited after it was picked
+/// keeps its place and carries the edited bytes; an existing one that is
+/// edited becomes a new upload, and its old record is removed on save.
+class _Photo {
+  /// Set for a photo already on the listing.
   final String? id;
-  final String url;
+  final String? url;
 
-  const _ExistingImage({required this.url, this.id});
+  /// Set for a photo picked (or edited) on this visit, uploaded on save.
+  final XFile? file;
+
+  /// The edited picture, when it was edited. Shown from memory because an
+  /// edited file has no path to draw from on a phone.
+  final Uint8List? bytes;
+
+  const _Photo.existing({required String this.url, this.id})
+      : file = null,
+        bytes = null;
+  const _Photo.picked(XFile this.file, {this.bytes})
+      : id = null,
+        url = null;
+
+  bool get isNew => file != null;
+
+  ImageProvider get provider {
+    if (bytes != null) return MemoryImage(bytes!);
+    if (url != null) return NetworkImage(url!);
+    return localImageProvider(file!.path);
+  }
 }
 
 class _CreateListingScreenState extends State<CreateListingScreen> {
@@ -258,9 +290,18 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   List<api.Category> _categories = [];
 
   final ImagePicker _picker = ImagePicker();
-  final List<_ExistingImage> _existingImages = []; // already on the listing
-  final List<XFile> _newImageFiles = [];           // just picked, not uploaded yet
-  final List<String> _removedImageIds = [];        // deleted on save, not before
+
+  /// Every photo in the order buyers will see them, cover first.
+  final List<_Photo> _photos = [];
+  final List<String> _removedImageIds = []; // deleted on save, not before
+
+  /// Order on the server when the listing was read, to know whether a save
+  /// has to send a new one.
+  List<String> _serverOrder = const [];
+
+  /// Photos can be dragged only once every existing one has an id: the
+  /// reorder endpoint takes the full list of ids.
+  bool get _canReorder => _photos.every((p) => p.isNew || p.id != null);
 
   /// The listing being edited, or null when publishing a new one. Everything
   /// that behaves differently between the two reads this rather than checking
@@ -322,8 +363,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       // real records — the ones carrying ids — are fetched.
       final images = listing['images'];
       if (images is List) {
-        _existingImages
-            .addAll(images.map((u) => _ExistingImage(url: u.toString())));
+        _photos.addAll(images.map((u) => _Photo.existing(url: u.toString())));
       }
       _loadExistingImages();
     } else {
@@ -460,9 +500,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       final images = await ListingsRepository.instance.images(id);
       if (!mounted) return;
       setState(() {
-        _existingImages
+        // New photos picked while this was loading stay, after these.
+        final picked = _photos.where((p) => p.isNew).toList();
+        _photos
           ..clear()
-          ..addAll(images.map((i) => _ExistingImage(id: i.id, url: i.url)));
+          ..addAll(images.map((i) => _Photo.existing(id: i.id, url: i.url)))
+          ..addAll(picked);
+        _serverOrder = [for (final i in images) i.id];
       });
     } catch (_) {
       // The photos stay on screen and stay on the listing; only changing them
@@ -521,16 +565,31 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     }
   }
 
-  int get _photoCount => _existingImages.length + _newImageFiles.length;
+  int get _photoCount => _photos.length;
 
   /// Add what was picked, up to the server's cap. Past it, the rest is left
   /// out and the seller is told why, rather than the save failing later on a
   /// thirteenth upload.
-  void _addPhotos(List<XFile> files) {
+  Future<void> _addPhotos(List<XFile> files) async {
     if (files.isEmpty || !mounted) return;
     final room = _maxPhotos - _photoCount;
     if (room > 0) {
-      setState(() => _newImageFiles.addAll(files.take(room)));
+      final taken = files.take(room).toList();
+      // One photo goes straight into the editor, where crop and light matter
+      // most; several are added as they are, each a tap away from it.
+      if (taken.length == 1) {
+        final edited = await editListingPhoto(context, taken.single);
+        if (!mounted) return;
+        setState(() => _photos.add(edited == null
+            ? _Photo.picked(taken.single)
+            : _Photo.picked(edited.file, bytes: edited.bytes)));
+      } else {
+        setState(() => _photos.addAll(taken.map(_Photo.picked)));
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+              SnackBar(content: Text(context.l10n.createPhotoTapToEdit)));
+      }
       // The next empty tile is after the photos; bring it into view.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_photoScroll.hasClients) return;
@@ -618,20 +677,51 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     );
   }
 
-  void _removeExistingImage(int index) {
-    final image = _existingImages[index];
+  void _removePhoto(int index) {
+    final photo = _photos[index];
     setState(() {
       // Deleted on save, not now: backing out of the screen must leave the
       // listing exactly as it was.
-      if (image.id != null) _removedImageIds.add(image.id!);
-      _existingImages.removeAt(index);
+      if (photo.id != null) _removedImageIds.add(photo.id!);
+      _photos.removeAt(index);
     });
   }
 
-  void _removeNewImage(int index) {
+  /// Open the editor on a photo already in the row. An existing photo is
+  /// fetched first; the edit replaces it in place and its old record goes on
+  /// save.
+  Future<void> _editPhoto(int index) async {
+    final photo = _photos[index];
+    XFile source;
+    if (photo.isNew) {
+      source = photo.bytes != null
+          ? XFile.fromData(photo.bytes!, name: 'photo.jpg', mimeType: 'image/jpeg')
+          : photo.file!;
+    } else {
+      try {
+        final res = await http.get(Uri.parse(photo.url!));
+        if (res.statusCode != 200) throw StateError('HTTP ${res.statusCode}');
+        final bytes = res.bodyBytes;
+        source = XFile.fromData(bytes, name: 'photo.jpg', mimeType: 'image/jpeg');
+      } catch (_) {
+        if (mounted) _showErrorSnackBar(context.l10n.createPhotoEditLoadFailed);
+        return;
+      }
+    }
+    if (!mounted) return;
+    final edited = await editListingPhoto(context, source);
+    if (edited == null || !mounted) return;
     setState(() {
-      _newImageFiles.removeAt(index);
+      final at = _photos.indexOf(photo);
+      if (at < 0) return;
+      if (photo.id != null) _removedImageIds.add(photo.id!);
+      _photos[at] = _Photo.picked(edited.file, bytes: edited.bytes);
     });
+  }
+
+  /// [to] is already the index after the photo is taken out.
+  void _reorderPhoto(int from, int to) {
+    setState(() => _photos.insert(to, _photos.removeAt(from)));
   }
 
   void _showErrorSnackBar(String message) {
@@ -745,7 +835,134 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     return false;
   }
 
-  Future<void> _submitForm() async {
+  /// The draft as a listing, for the preview and the example comparison:
+  /// what would be saved, signed by the seller as buyers will see them.
+  api.Listing _draftListing({Map<String, dynamic>? attributes}) {
+    final guide = _guide;
+    final asksCondition = _isProduct && guide.condition;
+    final me = AuthService.instance.me.value?.profile;
+    final city = _locationController.text.trim();
+    return api.Listing(
+      id: _editingId ?? 'preview',
+      sellerId: me?.id ?? 'preview',
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      priceCents: _wantsAmount
+          ? api.toMinorUnits(_parsePrice(_priceController.text) ?? 0,
+              currency: _currency)
+          : 0,
+      currency: _currency,
+      quantity: _isProduct ? (int.tryParse(_quantityController.text) ?? 1) : 1,
+      categorySlug: _selectedCategory ?? '',
+      kind: _kind,
+      priceMode: _priceMode,
+      attributes: attributes ?? _collectAttributes(),
+      condition: asksCondition ? _selectedCondition : null,
+      hasGuarantee: _isProduct && guide.warranty && _hasGuarantee,
+      city: city.isEmpty ? null : city,
+      hasLocation: _capturedPoint != null,
+      createdAt: DateTime.now(),
+      sellerName: me?.displayName,
+      sellerAvatarUrl: me?.avatarUrl,
+      sellerRole: me?.role,
+      sellerCity: me?.city,
+      sellerCreatedAt: me?.createdAt,
+    );
+  }
+
+  /// The buyer's page for the draft. True when the seller taps Publish there.
+  Future<bool> _openPreview(Map<String, dynamic> attributes) async {
+    final l10n = context.l10n;
+    final isEditing = _editingId != null;
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => ItemDetailScreen.preview(
+          listing: _draftListing(attributes: attributes),
+          images: [for (final p in _photos) p.provider],
+          bar: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.visibility_outlined,
+                        size: 16,
+                        color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.createPreviewNote,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx, false),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(l10n.createPreviewBack),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      icon: const Icon(Icons.check),
+                      label: Text(isEditing
+                          ? l10n.createSaveChanges
+                          : l10n.createPreviewPublish),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return result == true;
+  }
+
+  /// "Show me a good example": the category's model listing beside the
+  /// draft, asked for, never pushed.
+  void _openExample() {
+    final locale = Localizations.localeOf(context);
+    final guide = _guide;
+    final example = exampleFor(_categories, _selectedCategory, guide, locale);
+    showListingExample(
+      context,
+      example: example,
+      exampleListing: example.asListing(_selectedCategory ?? ''),
+      draft: _draftListing(),
+      draftPhotos: [for (final p in _photos) p.provider],
+      fields: _attrFields,
+      guide: guide,
+      categoryLabel:
+          _categoryBySlug(_selectedCategory)?.displayLabel(locale) ?? '',
+    );
+  }
+
+  Future<void> _submitForm({bool preview = false}) async {
     final l10n = context.l10n;
     if (_isSubmitting) return;
     // Opened from a dashboard, the form learns the listing's kind, price mode
@@ -783,7 +1000,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     // without one. A job advert is text, and demanding a picture of a vacancy
     // is how you get stock photos of handshakes — so it is asked for, not
     // required, once this stops being an object.
-    if (_isProduct && _existingImages.isEmpty && _newImageFiles.isEmpty) {
+    if (_isProduct && _photos.isEmpty) {
       _showErrorSnackBar(l10n.createSelectAtLeastOneImage);
       return;
     }
@@ -819,6 +1036,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             currency: _currency));
         if (!ok || !mounted) return;
       }
+    }
+
+    // Everything checked: show the buyer's page first when asked, and save
+    // only on its Publish.
+    if (preview) {
+      if (!await _openPreview(attributes) || !mounted) return;
     }
 
     setState(() => _isSubmitting = true);
@@ -883,12 +1106,32 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
         for (final imageId in _removedImageIds) {
           await ListingsRepository.instance.removeImage(editingId, imageId);
         }
-        if (_newImageFiles.isNotEmpty) {
+        final fresh = _photos.where((p) => p.isNew).toList();
+        var addedIds = const <String>[];
+        if (fresh.isNotEmpty) {
           final added = <String>[];
-          for (final file in _newImageFiles) {
-            added.add(await ListingsRepository.instance.uploadImage(file));
+          for (final p in fresh) {
+            added.add(await ListingsRepository.instance.uploadImage(p.file!));
           }
-          await ListingsRepository.instance.addImages(editingId, added);
+          final rows =
+              await ListingsRepository.instance.addImages(editingId, added);
+          addedIds = [for (final r in rows) r.id];
+        }
+        // New photos land at the end; send the seller's order when it is not
+        // that, and only when every id is known (the endpoint wants all).
+        if (_canReorder && addedIds.length == fresh.length) {
+          var next = 0;
+          final order = [
+            for (final p in _photos) p.isNew ? addedIds[next++] : p.id!,
+          ];
+          final kept = [
+            for (final id in _serverOrder)
+              if (!_removedImageIds.contains(id)) id,
+          ];
+          final appended = [...kept, ...addedIds];
+          if (order.isNotEmpty && !listEquals(order, appended)) {
+            await ListingsRepository.instance.reorderImages(editingId, order);
+          }
         }
 
         if (!mounted) return;
@@ -934,9 +1177,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       // Images go straight to Supabase Storage via short-lived signed URLs —
       // they never stream through the API.
       final uploaded = <String>[];
-      for (final file in _newImageFiles) {
+      for (final p in _photos) {
+        if (!p.isNew) continue;
         uploaded.add(
-          await ListingsRepository.instance.uploadImage(file),
+          await ListingsRepository.instance.uploadImage(p.file!),
         );
       }
 
@@ -989,64 +1233,88 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     }
   }
 
-  Widget _buildImagePreview(
-    String path,
-    VoidCallback? onRemove, {
-    bool cover = false,
-  }) {
-    final bool isNetwork = path.startsWith('http://') || path.startsWith('https://');
-
-    return Stack(
-      children: [
-        Container(
-          width: 100,
-          margin: const EdgeInsets.only(right: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            image: DecorationImage(
-              image: isNetwork
-                  ? NetworkImage(path) as ImageProvider
-                  : localImageProvider(path),
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        if (onRemove != null)
-          Positioned(
-            top: 4,
-            right: 16,
+  /// One photo in the row: tap to edit, hold and drag to move, × to remove.
+  /// The first is the cover every card and preview shows.
+  Widget _photoTile(int index) {
+    final photo = _photos[index];
+    final l10n = context.l10n;
+    // An existing photo without an id cannot be removed or replaced on the
+    // server, so it is shown and left alone.
+    final locked = !photo.isNew && photo.id == null;
+    Widget tile = Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: Stack(
+        children: [
+          Semantics(
+            button: !locked,
+            label: l10n.createPhotoEdit,
             child: Tappable(
-              onTap: onRemove,
-              child: const CircleAvatar(
-                radius: 12,
-                backgroundColor: AppColors.danger,
-                child: Icon(Icons.close, size: 14, color: Colors.white),
-              ),
-            ),
-          ),
-        // The first photo is the one every card and preview shows.
-        if (cover)
-          Positioned(
-            left: 6,
-            bottom: 6,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                context.l10n.createCoverBadge,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+              onTap: locked ? null : () => _editPhoto(index),
+              child: Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  image: DecorationImage(
+                    image: photo.provider,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
           ),
-      ],
+          if (!locked)
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Tappable(
+                onTap: () => _removePhoto(index),
+                child: const CircleAvatar(
+                  radius: 12,
+                  backgroundColor: AppColors.danger,
+                  child: Icon(Icons.close, size: 14, color: Colors.white),
+                ),
+              ),
+            ),
+          if (!locked)
+            Positioned(
+              right: 4,
+              bottom: 4,
+              child: IgnorePointer(
+                child: CircleAvatar(
+                  radius: 12,
+                  backgroundColor: Colors.black.withValues(alpha: 0.55),
+                  child: const Icon(Icons.tune, size: 14, color: Colors.white),
+                ),
+              ),
+            ),
+          if (index == 0)
+            Positioned(
+              left: 6,
+              bottom: 6,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.createCoverBadge,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
+    if (_canReorder) {
+      tile = ReorderableDelayedDragStartListener(index: index, child: tile);
+    }
+    return KeyedSubtree(key: ObjectKey(photo), child: tile);
   }
 
   /// An empty tile named after the next photo the category's shot list asks
@@ -1155,37 +1423,30 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       const SizedBox(height: 8),
       SizedBox(
         height: 100,
-        child: ListView.builder(
-          controller: _photoScroll,
+        // The photos reorder by holding and dragging; the named tiles and
+        // the add tile ride after them as the footer and stay put.
+        child: ReorderableListView.builder(
+          scrollController: _photoScroll,
           scrollDirection: Axis.horizontal,
-          itemCount: n + ghosts.length + (showAdd ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index < _existingImages.length) {
-              final existing = _existingImages[index];
-              return _buildImagePreview(
-                existing.url,
-                existing.id == null ? null : () => _removeExistingImage(index),
-                cover: index == 0,
-              );
-            }
-            if (index < n) {
-              final newFileIndex = index - _existingImages.length;
-              return _buildImagePreview(
-                _newImageFiles[newFileIndex].path,
-                () => _removeNewImage(newFileIndex),
-                cover: index == 0,
-              );
-            }
-            final ghost = index - n;
-            if (ghost < ghosts.length) {
-              return _ghostTile(ghosts[ghost].text(locale));
-            }
-            return _addPhotoTile();
-          },
+          buildDefaultDragHandles: false,
+          itemCount: n,
+          onReorderItem: _reorderPhoto,
+          proxyDecorator: (child, _, _) =>
+              Material(color: Colors.transparent, child: child),
+          itemBuilder: (context, index) => _photoTile(index),
+          footer: Row(
+            children: [
+              for (final g in ghosts) _ghostTile(g.text(locale)),
+              if (showAdd) _addPhotoTile(),
+            ],
+          ),
         ),
       ),
       const SizedBox(height: 6),
-      Text(l10n.createCoverHint, style: TextStyle(fontSize: 12, color: muted)),
+      Text(
+        n > 0 ? l10n.createPhotoEditHint : l10n.createCoverHint,
+        style: TextStyle(fontSize: 12, color: muted),
+      ),
       if (minimum != null && n < minimum)
         Padding(
           padding: const EdgeInsets.only(top: 2),
@@ -2115,7 +2376,22 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                   style: TextStyle(fontSize: 12, color: muted),
                 ),
               ],
-              const SizedBox(height: 20),
+              // Asked for, never pushed: a model listing for this category
+              // beside the draft.
+              if (_selectedCategory != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: _openExample,
+                    icon: const Icon(Icons.lightbulb_outline, size: 18),
+                    label: Text(l10n.createShowExample),
+                  ),
+                ),
+              const SizedBox(height: 12),
 
               // PHOTOS
               ..._photosSection(guide),
@@ -2461,9 +2737,25 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
               ],
               const SizedBox(height: 24),
 
+              // PREVIEW — the buyer's page for this draft, then Publish there.
+              OutlinedButton.icon(
+                onPressed:
+                    _isSubmitting ? null : () => _submitForm(preview: true),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.visibility_outlined),
+                label: Text(l10n.createPreview,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 10),
+
               // SUBMIT BUTTON
               ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitForm,
+                onPressed: _isSubmitting ? null : () => _submitForm(),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: scheme.primary,
                   foregroundColor: scheme.onPrimary,

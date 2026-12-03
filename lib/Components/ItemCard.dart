@@ -48,6 +48,10 @@ import 'listing_photo.dart';
 
 class ItemCard extends StatelessWidget {
   final String imageUrl;
+
+  /// A photo that is not at [imageUrl]: a bundled asset or a local file, for
+  /// cards drawn before a listing exists (the seller's "good example").
+  final ImageProvider? image;
   final String title;
   final String price;
   final String? priceAddon;
@@ -95,6 +99,7 @@ class ItemCard extends StatelessWidget {
   const ItemCard({
     Key? key,
     required this.imageUrl,
+    this.image,
     required this.title,
     required this.price,
     this.priceAddon,
@@ -175,7 +180,7 @@ class ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final distance = distanceMeters;
-    final image = imageFor(imageUrl);
+    final image = this.image ?? imageFor(imageUrl);
     final shape = photoShape;
 
     return Tappable(

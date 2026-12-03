@@ -2417,5 +2417,240 @@
   "boostListingInactive": "Only a listing that is live can be boosted.",
   "boostEnded": "This boost has ended.",
   "boostNone": "No boosts yet. Boost a listing to show it to more buyers.",
-  "sellerDashBoost": "Boost"
+  "sellerDashBoost": "Boost",
+  "addrPickTitle": "Choose a place",
+  "addrPickToTitle": "Where should it go?",
+  "addrPickFromTitle": "Where is it now?",
+  "addrSearchHint": "Quarter, street or landmark",
+  "addrUseMyLocation": "Use my location",
+  "addrLocating": "Finding you…",
+  "addrLocationFailed": "Couldn't get your location. Search for the place instead.",
+  "addrSaved": "Saved addresses",
+  "addrNoResults": "Nothing found. Try another spelling or a landmark nearby.",
+  "addrSuggest": "Not listed? Suggest “{name}”",
+  "@addrSuggest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addrSuggested": "Thanks. We'll add it after a quick check.",
+  "addrMovePin": "Move the map to put the pin on the door",
+  "addrFinding": "Finding the place…",
+  "addrStreet": "Street (optional)",
+  "addrDetails": "Directions for the rider",
+  "addrDetailsHint": "Behind the Total station, blue gate",
+  "addrSaveAs": "Save as",
+  "addrHome": "Home",
+  "addrWork": "Work",
+  "addrShop": "Shop",
+  "addrDontSave": "Don't save",
+  "addrUseThis": "Use this place",
+  "addrChange": "Change",
+  "addrBookTitle": "My addresses",
+  "addrBookSubtitle": "Home, work and other places you send to",
+  "addrAdd": "Add an address",
+  "addrEmpty": "No saved addresses yet. Save Home or Work and delivery prices show in one tap.",
+  "addrDefault": "Default",
+  "addrMakeDefault": "Make default",
+  "addrEdit": "Edit",
+  "addrDelete": "Delete",
+  "addrDeleteConfirm": "Delete this address?",
+  "addrCancel": "Cancel",
+  "addrSaveFailed": "Couldn't save the address. Try again.",
+  "addrShopPickupTitle": "Shop pickup address",
+  "addrShopPickupHint": "Where riders collect your orders",
+  "addrShopPickupNotSet": "Not set: buyers only see your city",
+  "addrShopPickupSaved": "Pickup address saved",
+  "addrOffline": "The map needs a connection. You can still search.",
+  "shipFromShop": "Seller's shop · {place}",
+  "@shipFromShop": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "shipFromSeller": "From the seller",
+  "shipChooseTo": "Choose where it goes",
+  "shipChooseFrom": "Choose where it is",
+  "shipOptionsTitle": "Ways to send it",
+  "shipOptionsIntro": "Prices are paid on delivery. The time is a promise from the carrier.",
+  "shipBadgeRecommended": "Recommended",
+  "shipBadgeCheapest": "Cheapest",
+  "shipBadgeFastest": "Fastest",
+  "shipBadgeSellerCourier": "Seller's courier",
+  "shipDiscountLine": "{label}: −{amount}",
+  "@shipDiscountLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shipItemLine": "{item} · {size}",
+  "@shipItemLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shipEditItem": "Change item or size",
+  "shipManualOption": "Ask the desk for a price",
+  "shipNoPriceYet": "No instant price for this route yet. The desk replies in the chat, usually within the hour.",
+  "shipReceiverTitle": "Who receives it",
+  "shipReceiverNameLabel": "Receiver's name",
+  "shipReceiverPhoneLabel": "Receiver's phone",
+  "shipRiderDirectionsLabel": "Directions for the rider",
+  "shipRiderDirectionsHint": "Optional: gate colour, floor, a landmark nearby",
+  "shipSenderTitle": "Who hands it over",
+  "shipSellerContactTitle": "Seller's contact (optional)",
+  "shipPickupDirectionsLabel": "Directions at pickup",
+  "shipPickupDirectionsHint": "Optional: shop name, stall number, a landmark",
+  "shipDeliverTo": "Delivering to",
+  "shipPickUpFrom": "Picking up from",
+  "createPhotoTapToEdit": "Tap a photo to crop, rotate or adjust it.",
+  "createPhotoEdit": "Edit photo",
+  "createPhotoEditLoadFailed": "Could not open this photo for editing.",
+  "createPhotoEditHint": "Tap a photo to edit it. Hold and drag to reorder; the first one is the cover.",
+  "createPreview": "Preview",
+  "createPreviewNote": "This is how buyers will see your listing.",
+  "createPreviewBack": "Back to edit",
+  "createPreviewPublish": "Publish",
+  "createShowExample": "Show me a good example",
+  "exampleTitle": "A good listing",
+  "exampleIntro": "What a strong listing in {category} looks like, next to yours.",
+  "@exampleIntro": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "exampleIntroGeneric": "What a strong listing looks like, next to yours.",
+  "exampleGood": "Example",
+  "exampleYours": "Your draft",
+  "exampleNotYet": "Not filled in yet",
+  "examplePrice": "Price",
+  "photoEditorCrop": "Crop & rotate",
+  "photoEditorAdjust": "Brightness & contrast",
+  "photoEditorAi": "AI editing",
+  "photoEditorRemoveBg": "Remove background",
+  "photoEditorEnhance": "Enhance",
+  "photoEditorComingSoon": "Coming soon",
+  "photoEditorDone": "Use photo",
+  "photoEditorFailed": "Could not save the edited photo.",
+  "shipPayTitle": "What you'll pay",
+  "shipPayItem": "Item",
+  "shipPayDelivery": "Delivery",
+  "shipPayItemAgreed": "As agreed with the seller",
+  "shipPayTotalDoor": "Total at your door",
+  "shipPayDoorNote": "Cash or MoMo to the rider when it arrives. Nothing to pay before.",
+  "shipPayDoorNoteAgreed": "At your door you pay the rider the delivery plus the item price you agreed with the seller. Nothing to pay before.",
+  "shipPayDeliveryLater": "The desk confirms the delivery price in the chat. You still pay the item and the delivery together at your door.",
+  "shipWhenTitle": "When you pay",
+  "shipWhenNow": "Now: nothing to pay",
+  "shipWhenPickup": "Pickup: the rider collects it from the seller",
+  "shipWhenDoor": "At your door: you pay {amount} and check the item",
+  "@shipWhenDoor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shipWhenDoorAgreed": "At your door: you pay the delivery and the item, then check it",
+  "shipConfirmPayDoor": "Confirm · pay {amount} at the door",
+  "@shipConfirmPayDoor": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "photoEditorApplyCrop": "Crop",
+  "photoEditorRotateLeft": "Rotate left",
+  "photoEditorRotateRight": "Rotate right",
+  "photoEditorAspectFree": "Free",
+  "photoEditorAspectSquare": "Square",
+  "photoEditorReset": "Reset",
+  "photoEditorBrightness": "Brightness",
+  "photoEditorContrast": "Contrast",
+  "exampleCoverCaption": "Cover photo: one item, centred, plain light background, daylight.",
+  "shipPayItemDirect": "Paid to the seller directly",
+  "shipPayCashFee": "Cash handling",
+  "shipPayDirectNote": "The rider collects only the delivery. Pay the seller as you agreed with them. Mambanda can't refund money paid outside the app.",
+  "shipWhenDoorDeliveryOnly": "At your door: you pay {amount} for the delivery",
+  "@shipWhenDoorDeliveryOnly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shipWayTitle": "How do you want to pay for the item?",
+  "shipWayDoor": "At the door",
+  "shipWayDoorBody": "Cash or MoMo to the rider. Mambanda pays the seller after.",
+  "shipWayDirect": "I pay the seller directly",
+  "shipWayDirectBody": "The rider collects only the delivery. Mambanda can't refund money paid outside the app.",
+  "payModeTitle": "Get paid for deliveries",
+  "payModeHint": "How buyers pay for items a rider brings them",
+  "payModeNotSet": "Not set: buyers pay you directly",
+  "payModeSelfShort": "Buyers pay you directly",
+  "payModeCollectsTo": "Mambanda collects for you · paid to {number}",
+  "@payModeCollectsTo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "payModeIntro": "Buyers far away can only order from you if they know how to pay. Choose how you get your money when a rider delivers your product.",
+  "payModeCollect": "Mambanda collects for me",
+  "payModeCollectBody": "The rider collects the item price at the buyer's door. Mambanda sends it to your mobile money within 24 hours of delivery.",
+  "payModeRecommended": "Recommended",
+  "payModeSelf": "I'll arrange payment myself",
+  "payModeSelfBody": "Buyers pay you directly, before or at pickup. The rider collects only the delivery. Fewer buyers will order.",
+  "payModeNumberLabel": "MTN MoMo or Orange Money number",
+  "payModeNumberHelp": "Where Mambanda sends the money it collects for you",
+  "payModeNumberKeep": "Leave empty to keep this number",
+  "payModeNameLabel": "Name on the account (optional)",
+  "payModeNumberRequired": "Enter the number Mambanda should pay",
+  "payModeNumberInvalid": "That isn't an MTN or Orange mobile number",
+  "payModeSave": "Save",
+  "payModeSaved": "Payment settings saved",
+  "payModeNudge": "Let Mambanda collect for you so buyers can pay at the door",
+  "sellerDeliveriesTitle": "Delivery orders",
+  "sellerDeliveriesHint": "Pickup codes and your money for each delivery",
+  "sellerDeliveriesEmpty": "No deliveries from your shop yet. When a buyer books one, it appears here with its pickup code.",
+  "sellerDeliveryDoorChip": "💵 Buyer pays at the door",
+  "sellerDeliveryDirectChip": "🤝 Buyer pays you directly",
+  "sellerDeliveryCodeLabel": "Hand the item only to the rider who shows this code",
+  "sellerDeliveryItem": "Item price",
+  "sellerDeliveryFee": "Mambanda fee",
+  "sellerDeliveryYouGet": "You receive",
+  "sellerDeliveryAfter": "Paid within 24 h of delivery",
+  "sellerDeliveryDue": "Delivered: payment on its way",
+  "sellerDeliveryPaid": "Paid",
+  "sellerDeliveryCancelled": "Not delivered: nothing is owed",
+  "sellerDeliveryTo": "to {number}",
+  "@sellerDeliveryTo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerDeliveryNoCash": "Don't take money from the rider.",
+  "sellerDeliveryDirectNote": "The buyer pays you directly. Make sure you're paid before you hand it over.",
+  "exampleFeed": "In the feed",
+  "exampleNoCover": "No cover photo yet"
 }

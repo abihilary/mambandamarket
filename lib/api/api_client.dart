@@ -420,6 +420,14 @@ class ApiClient {
     return out;
   }
 
+  Future<dynamic> put(String path, [Map<String, dynamic>? body]) async {
+    final uid = _userIdOf();
+    final out = _decode(await _sendChange(() => _http.put(_uri(path),
+        headers: _headers(), body: jsonEncode(body ?? {}))));
+    _wrote('PUT', path, body, out, uid);
+    return out;
+  }
+
   Future<dynamic> delete(String path) async {
     final uid = _userIdOf();
     final out = _decode(await _sendChange(() => _http.delete(_uri(path), headers: _headers())));

@@ -195,7 +195,25 @@ abstract final class CacheRules {
       _drop(_uids(e), exact: ['/shipping-requests'], prefixes: ['/shipping-requests/${seg[1]}']);
       _stale(_uids(e), exact: ['/conversations']);
     })),
+    // Booking with a delivery company opens a request and its thread.
+    ('POST', RegExp(r'^/carrier/book$'), WriteRule('carrier book', (e, _) {
+      _drop(_uids(e), exact: ['/shipping-requests']);
+      _stale(_uids(e), exact: ['/conversations']);
+    })),
+    // Map 0: saved addresses and the shop's pickup address. Their reads go
+    // through the API each time (no saved copy), so nothing to patch.
+    ('POST', RegExp(r'^/me/addresses$'), WriteRule('address create', (_, _) {})),
+    ('PATCH|DELETE', RegExp(r'^/me/addresses/[^/]+$'), WriteRule('address change', (_, _) {})),
+    ('PUT', RegExp(r'^/me/store/pickup-address$'), WriteRule('shop pickup address', (e, _) {
+      _stale(_uids(e), exact: ['/me/store/pickup-address']);
+    })),
+    ('PUT', RegExp(r'^/me/store/delivery-payment$'), WriteRule('shop delivery payment', (e, _) {
+      _stale(_uids(e), exact: ['/me/store/delivery-payment']);
+    })),
     // Touch nothing the app saves.
+    ('POST', RegExp(r'^/shipping/quotes$'), WriteRule('delivery quotes', (_, _) {})),
+    ('POST', RegExp(r'^/carrier/quote$'), WriteRule('carrier quote', (_, _) {})),
+    ('POST', RegExp(r'^/places/proposals$'), WriteRule('place proposal', (_, _) {})),
     ('POST', RegExp(r'^/uploads/sign$'), WriteRule('upload sign', (_, _) {})),
     ('POST', RegExp(r'^/devices$'), WriteRule('device register', (_, _) {})),
     ('DELETE', RegExp(r'^/devices/[^/]+$'), WriteRule('device remove', (_, _) {})),

@@ -56,6 +56,12 @@ class ItemDetailScreen extends StatefulWidget {
   /// not fetch it a second time, which would also count a second view.
   final bool detailPrefetched;
 
+  /// Set when a seller previews a draft before publishing: the same page a
+  /// buyer gets, drawn from [listing] and these photos, with nothing fetched,
+  /// nothing tappable that would leave the page, and [ListingPreview.bar] in
+  /// place of the buyer's buttons.
+  final ListingPreview? preview;
+
   const ItemDetailScreen({
     Key? key,
     required this.title,
@@ -65,10 +71,39 @@ class ItemDetailScreen extends StatefulWidget {
     this.listingId,
     this.listing,
     this.detailPrefetched = false,
+    this.preview,
   }) : super(key: key);
+
+  /// The page as buyers will see [listing], for the seller about to publish
+  /// it. [images] are the draft's photos in order, cover first.
+  factory ItemDetailScreen.preview({
+    Key? key,
+    required api.Listing listing,
+    required List<ImageProvider> images,
+    required Widget bar,
+  }) =>
+      ItemDetailScreen(
+        key: key,
+        title: listing.title,
+        price: listing.displayPrice,
+        imageUrl: '',
+        listing: listing,
+        preview: ListingPreview(images: images, bar: bar),
+      );
 
   @override
   State<ItemDetailScreen> createState() => _ItemDetailScreenState();
+}
+
+/// What a draft preview needs beyond the listing itself.
+class ListingPreview {
+  /// Local or already-uploaded photos, cover first.
+  final List<ImageProvider> images;
+
+  /// Shown where buyers have Buy and Message: Back to edit / Publish.
+  final Widget bar;
+
+  const ListingPreview({required this.images, required this.bar});
 }
 
 class _ItemDetailScreenState extends State<ItemDetailScreen> {
@@ -119,6 +154,14 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   api.Listing? _full;
 
   api.Listing? get _listing => _full ?? widget.listing;
+  bool get _isPreview => widget.preview != null;
+
+  /// Photos on the page: the draft's in a preview, else the listing's URLs.
+  int get _imageCount =>
+      widget.preview?.images.length ?? _imageList.length;
+  ImageProvider _imageAt(int index) =>
+      widget.preview?.images[index] ??
+      CachedNetworkImageProvider(_imageList[index]);
   bool get _isService => _listing?.kind == 'service';
 
   /// For the listing's details: the category templates that name them.
@@ -185,6 +228,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     _pageController = PageController();
 
     _initializeImages();
+
+    if (_isPreview) {
+      // A draft: nothing on the server yet to read, count or relate.
+      _loadCategories();
+      return;
+    }
 
     if (widget.listingId != null) {
       _isFavorite = FavoritesRepository.instance.isFavorite(
@@ -966,7 +1015,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     BoxFit fit = BoxFit.contain,
     double indicatorLift = 0,
   }) {
-    if (_imageList.isEmpty) {
+    if (_imageCount == 0) {
       return Container(
         color:
             scheme.surfaceContainerHighest,
@@ -993,7 +1042,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     sigmaY: 24,
                   ),
                   child: Image(
-                    image: CachedNetworkImageProvider(_imageList[_currentImageIndex]),
+                    image: _imageAt(_currentImageIndex),
                     fit: BoxFit.cover,
                     width: double.infinity,
                     height: double.infinity,
@@ -1013,7 +1062,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           ),
         PageView.builder(
           controller: _pageController,
-          itemCount: _imageList.length,
+          itemCount: _imageCount,
           onPageChanged: (index) {
             if (!mounted) return;
 
@@ -1022,7 +1071,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             });
           },
           itemBuilder: (context, index) {
-            final image = CachedNetworkImageProvider(_imageList[index]);
+            final image = _imageAt(index);
             return Image(
               image: image,
               fit: fit,
@@ -1095,7 +1144,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '${_currentImageIndex + 1}/${_imageList.length}',
+              '${_currentImageIndex + 1}/$_imageCount',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
@@ -1106,13 +1155,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         ),
 
         // Dot indicators
-        if (_imageList.length > 1)
+        if (_imageCount > 1)
           Positioned(
             bottom: 16 + indicatorLift,
             left: 16 + indicatorLift,
             child: Row(
               children: List.generate(
-                _imageList.length,
+                _imageCount,
                 (index) {
                   final selected = index == _currentImageIndex;
                   return AnimatedContainer(
@@ -1159,13 +1208,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           : priceLine(listing, guide, l10n),
       priceLabel: guide.priceLabel(locale),
       city: city,
-      onCityTap: city.isEmpty ? null : () => _openSearch(query: city),
+      onCityTap: city.isEmpty || _isPreview
+          ? null
+          : () => _openSearch(query: city),
       facts: listing == null
           ? const []
           : keyFacts(listing, _fields, guide, l10n, locale),
-      onDeliveryTap: _showsShipping ? _shipThis : null,
+      onDeliveryTap: _showsShipping && !_isPreview ? _shipThis : null,
       categoryLabel: category?.displayLabel(locale),
-      onCategoryTap: category == null
+      onCategoryTap: category == null || _isPreview
           ? null
           : () => _openSearch(categorySlug: category.slug),
       posted: _postedLabel,
@@ -1276,19 +1327,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   /// A small, selectable filmstrip that makes service photos feel like a
   /// portfolio gallery rather than a single listing image.
   Widget _buildServiceGalleryStrip(BuildContext context, ColorScheme scheme) {
-    if (_imageList.length < 2) return const SizedBox.shrink();
+    if (_imageCount < 2) return const SizedBox.shrink();
     return SizedBox(
       height: 68,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _imageList.length,
+        itemCount: _imageCount,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final selected = index == _currentImageIndex;
           return Semantics(
             button: true,
             selected: selected,
-            label: '${index + 1} / ${_imageList.length}',
+            label: '${index + 1} / $_imageCount',
             child: InkWell(
               onTap: () => _pageController.animateToPage(
                 index,
@@ -1309,7 +1360,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                 ),
                 child: BlurredThumbnailBox(
-                  imageUrl: _imageList[index],
+                  imageUrl: '',
+                  image: _imageAt(index),
                   size: 76,
                 ),
               ),
@@ -1323,7 +1375,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   Widget? _sellerCard() {
     final listing = _listing;
     if (listing == null || listing.sellerId.isEmpty) return null;
-    return SellerCard(listing: listing, onTap: () => _openSeller(listing));
+    return SellerCard(
+      listing: listing,
+      onTap: _isPreview ? null : () => _openSeller(listing),
+    );
   }
 
   void _openSeller(api.Listing listing) {
@@ -1481,7 +1536,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 ),
               ),
             ),
-            actions: _headerActions(context),
+            actions: _isPreview ? null : _headerActions(context),
             // The key-facts card overlaps the photo by its top 16px. That
             // piece is drawn here, in the bar, because a pinned bar paints
             // over the slivers after it: a card shifted up from below would
@@ -1522,7 +1577,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_isService && _imageList.length > 1) ...[
+                  if (_isService && _imageCount > 1) ...[
                     _buildServiceGalleryStrip(context, scheme),
                     const SizedBox(height: 16),
                   ],
@@ -1530,13 +1585,15 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ..._escrowBand(context),
                   ..._bodySections(context, _detailsOf(context),
                       seller: _sellerCard()),
-                  const Divider(height: 56),
-                  _relatedHeader(context),
+                  if (!_isPreview) ...[
+                    const Divider(height: 56),
+                    _relatedHeader(context),
+                  ],
                 ],
               ),
             ),
           ),
-          _buildRelatedSection(),
+          if (!_isPreview) _buildRelatedSection(),
           // Clearance for the action bar the content now runs beneath, so the
           // last row of related items is never left half-covered by it.
           SliverToBoxAdapter(
@@ -1551,7 +1608,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-            child: _buildActions(context),
+            child: widget.preview?.bar ?? _buildActions(context),
           ),
         ),
       ),
@@ -1683,7 +1740,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: _headerActions(context),
+        actions: _isPreview ? null : _headerActions(context),
       ),
       body: Padding(
         padding: side,
@@ -1707,13 +1764,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                             columns: context.isLargeLayout ? 2 : 1,
                             descriptionLines: 8,
                           ),
-                          const Divider(height: 56),
-                          _relatedHeader(context),
+                          if (!_isPreview) ...[
+                            const Divider(height: 56),
+                            _relatedHeader(context),
+                          ],
                         ],
                       ),
                     ),
                   ),
-                  _buildRelatedSection(padding: EdgeInsets.zero),
+                  if (!_isPreview)
+                    _buildRelatedSection(padding: EdgeInsets.zero),
                   const SliverToBoxAdapter(child: SizedBox(height: 48)),
                 ],
               ),
@@ -1730,7 +1790,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _keyFactsCard(context, actions: _buildActions(context)),
+                      _keyFactsCard(context,
+                          actions:
+                              widget.preview?.bar ?? _buildActions(context)),
                       ..._escrowBand(context),
                       if (seller != null) ...[
                         const SizedBox(height: 16),
@@ -1750,7 +1812,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   /// The gallery at 4:3 with the whole photo showing, arrows to step through
   /// it with a mouse, and thumbnails underneath.
   Widget _buildWideGallery(BuildContext context, ColorScheme scheme) {
-    final count = _imageList.length;
+    final count = _imageCount;
     void go(int index) {
       if (!_pageController.hasClients) return;
       _pageController.animateToPage(
@@ -1835,7 +1897,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                       ),
                     ),
                     child: BlurredThumbnailBox(
-                      imageUrl: _imageList[i],
+                      imageUrl: '',
+                      image: _imageAt(i),
                       size: 72,
                     ),
                   ),
@@ -2033,12 +2096,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 /// and the uncropped image centered on top using BoxFit.contain.
 class BlurredThumbnailBox extends StatelessWidget {
   final String imageUrl;
+
+  /// Draws this instead of [imageUrl] when given (a draft's local photo).
+  final ImageProvider? image;
   final double size;
   final BorderRadius borderRadius;
 
   const BlurredThumbnailBox({
     Key? key,
     required this.imageUrl,
+    this.image,
     this.size = 76,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
   }) : super(key: key);
@@ -2054,7 +2121,7 @@ class BlurredThumbnailBox extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Image(
-              image: CachedNetworkImageProvider(imageUrl),
+              image: image ?? CachedNetworkImageProvider(imageUrl),
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => const ColoredBox(color: Colors.black),
             ),
@@ -2066,7 +2133,7 @@ class BlurredThumbnailBox extends StatelessWidget {
             ),
             Center(
               child: Image(
-                image: CachedNetworkImageProvider(imageUrl),
+                image: image ?? CachedNetworkImageProvider(imageUrl),
                 fit: BoxFit.contain,
                 width: size,
                 height: size,

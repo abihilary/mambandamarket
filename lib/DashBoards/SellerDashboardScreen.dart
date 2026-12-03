@@ -18,6 +18,8 @@ import '../theme/app_tokens.dart';
 import 'CreateListingScreen.dart';
 import '../Components/local_image.dart';
 import '../theme/breakpoints.dart';
+import '../Screens/address/address_book_screen.dart' show ShopPickupTile;
+import '../Screens/seller/delivery_money_screens.dart' show DeliveryPaymentTile, SellerDeliveryOrdersTile;
 
 class SellerDashboardScreen extends StatefulWidget {
   const SellerDashboardScreen({super.key});
@@ -373,6 +375,27 @@ class _SellerDashboardScreenState extends State<SellerDashboardScreen>
                   color: AppColors.success,
                   onTap: _openAnalytics,
                 ),
+              ),
+            ),
+            // Map 0: where riders collect this shop's orders. Delivery prices
+            // start here, so a seller without one gets city-level quotes.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: ShopPickupTile(),
+              ),
+            ),
+            // How the shop gets paid for items riders carry, and those deliveries.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: DeliveryPaymentTile(),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: SellerDeliveryOrdersTile(),
               ),
             ),
             if (_showBackfill)

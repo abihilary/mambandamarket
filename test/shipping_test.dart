@@ -151,15 +151,15 @@ void main() {
       // the chooser until a path is picked; listing the category and size
       // under it would be shouting at somebody who has not started.
       expect(const ShippingDraft().missing, [
+        ShippingField.source,
         ShippingField.from,
         ShippingField.to,
-        ShippingField.source,
         ShippingField.phone,
       ]);
     });
 
     test('an empty route cannot be skipped just because no path is chosen', () {
-      expect(const ShippingDraft().missingIn(ShippingStep.route),
+      expect(const ShippingDraft().missingIn(ShippingStep.quote),
           [ShippingField.from, ShippingField.to]);
     });
 
@@ -197,11 +197,11 @@ void main() {
     test('missing fields come back in the order they appear on screen', () {
       final d = filled(description: '', url: '', category: '', size: '', from: '', to: '', phone: '');
       expect(d.missing, [
-        ShippingField.from,
-        ShippingField.to,
         ShippingField.item,
         ShippingField.category,
         ShippingField.size,
+        ShippingField.from,
+        ShippingField.to,
         ShippingField.phone,
       ]);
     });
@@ -474,11 +474,15 @@ void _rateCardTests() {
       expect(all.length, ShippingField.values.length, reason: 'a field in two steps');
     });
 
-    test('the route step wants the route and nothing else', () {
+    test('the price step wants the two ends and nothing else', () {
       const d = ShippingDraft(source: ShippingSource.external);
-      expect(d.missingIn(ShippingStep.route), [ShippingField.from, ShippingField.to]);
-      expect(d.missingIn(ShippingStep.quote), isEmpty);
-      expect(d.isStepReady(ShippingStep.quote), isTrue);
+      expect(d.missingIn(ShippingStep.quote), [ShippingField.from, ShippingField.to]);
+      const ready = ShippingDraft(source: ShippingSource.external, fromLocation: 'Akwa', toLocation: 'Bonapriso');
+      expect(ready.isStepReady(ShippingStep.quote), isTrue);
+    });
+
+    test('there is no route step any more', () {
+      expect(ShippingStep.values, [ShippingStep.item, ShippingStep.quote, ShippingStep.confirm]);
     });
 
     test('a description alone lets the item step continue', () {

@@ -7,9 +7,12 @@ import 'package:image_picker/image_picker.dart';
 import '../Components/listing_picker.dart';
 import '../Components/local_image.dart';
 import '../api/api_client.dart';
+import '../api/location_service.dart';
 import '../api/models.dart';
+import '../api/places.dart';
 import '../Service/ChatRoomScreen.dart';
 import 'ShipmentConfirmedScreen.dart';
+import 'address/address_picker_screen.dart';
 import '../api/auth_service.dart';
 import '../api/repositories.dart';
 import '../api/shipping_draft.dart';
@@ -26,21 +29,17 @@ import '../theme/breakpoints.dart';
 /// nested modal pickers here, and a sheet holding a sheet is where that comes
 /// apart.
 ///
-/// Four steps — item, route, price, confirm — over one form and one draft.
-/// The steps are how the same fields are dealt out, not a second model: every
+/// Three steps (item, price, confirm) over one form and one draft. Every
 /// field belongs to exactly one step (a test holds that), so "may I continue"
 /// is [ShippingDraft.missingIn] and nothing else.
 ///
-/// Item first rather than the mockup's location-first, deliberately: the form
-/// hangs off the source chooser, a listing that arrives pre-picked already
-/// answers the item, size depends on category, and "link or description" is
-/// one requirement in the draft — so the description must sit with the item
-/// or a request with no link could never leave the first step.
-///
-/// Until somebody has said whether this is a product from here or something
-/// else, the first step shows exactly two cards and nothing else — a wall of
-/// ten fields is how you lose somebody on the first screen of a feature they
-/// have never used.
+/// From a product it opens on the answer (Map 0, doc 19): the seller's pickup
+/// address is the From, the item and size come from the listing, the To is the
+/// buyer's default address (else the last one used, else where the phone is),
+/// and every carrier and speed is priced in one list straight away. Only a
+/// buyer with none of those is asked anything, and then it is the address
+/// picker. The generic "send a package" entry starts on the item and picks
+/// both ends with the same picker.
 class ShippingRequestScreen extends StatefulWidget {
   const ShippingRequestScreen({
     super.key,
@@ -74,8 +73,6 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
   final _url = TextEditingController();
   final _description = TextEditingController();
   final _sizeCustom = TextEditingController();
-  final _fromOther = TextEditingController();
-  final _toOther = TextEditingController();
   final _budget = TextEditingController();
   final _name = TextEditingController();
   final _phone = TextEditingController();
@@ -94,48 +91,55 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
   Listing? _listing;
   String? _categorySlug;
   String _sizeCode = '';
-  String _fromCode = '';
-  String _toCode = '';
   final List<XFile> _photos = [];
 
   List<Category> _categories = const [];
   bool _submitting = false;
 
+  /// Where it starts. Null on a product means "the seller's shop": the server
+  /// resolves the pickup address from the listing, so the app never guesses.
+  PickedPlace? _from;
+  PickedPlace? _to;
+
+  /// Still working out the To on open (saved address, last used, location).
+  bool _seeding = true;
+
   ShippingStep _step = ShippingStep.values.first;
+
+  /// The step the screen opened on: back from here leaves the screen.
+  ShippingStep _entry = ShippingStep.values.first;
 
   /// How far they have been, so the header lets them tap back but not skip.
   ShippingStep _furthest = ShippingStep.values.first;
 
-  ShippingQuote? _quote;
+  DeliveryQuote? _quote;
   bool _quoteLoading = false;
   bool _quoteFailed = false;
 
-  /// `from|to|size` the current quote answers, so re-entering the step with
-  /// nothing changed does not ask again.
+  /// What the current quote answers, so re-entering the step with nothing
+  /// changed does not ask again.
   String? _quoteKey;
-  String? _tier;
 
-  /// Delivery companies quoting this route (POST /carrier/quote), and the
-  /// one the buyer picked. Picking a company clears [_tier] and the other way
-  /// round: one choice books either the house desk or that company.
-  List<CarrierOffer> _carriers = const [];
-  String? _carrierId;
+  /// The chosen option's key (`desk:standard`, `<carrier>:<level>`…).
+  String? _optionKey;
 
-  /// The city we put in the From field ourselves, so [_load] can upgrade it
-  /// from free text to a catalogue place once the catalogue arrives.
-  String _seededFrom = '';
+  /// How the buyer chose to pay for the item (`door`, `direct`); null until
+  /// they choose, so the server's default for this shop applies (doc 20).
+  String? _itemWayChoice;
 
   @override
   void initState() {
     super.initState();
     if (widget.initialListing != null) _takeListing(widget.initialListing!);
     if (widget.initialSource != null && _source == null) _source = widget.initialSource;
-    _applyFromCity(widget.initialFromCity ?? '');
 
     final profile = AuthService.instance.me.value?.profile;
     _name.text = profile?.displayName ?? '';
     _phone.text = profile?.phone ?? '';
 
+    if (_listing != null) {
+      _step = _entry = _furthest = ShippingStep.quote;
+    }
     _load();
   }
 
@@ -146,8 +150,6 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
       _url,
       _description,
       _sizeCustom,
-      _fromOther,
-      _toOther,
       _budget,
       _name,
       _phone,
@@ -162,23 +164,58 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
     super.dispose();
   }
 
+  String get _lang => Localizations.localeOf(context).languageCode == 'fr' ? 'fr' : 'en';
+
   Future<void> _load() async {
-    await ShippingRepository.instance.loadOptions();
-    // Whether a prefilled city is a route we can price or free text is the
-    // catalogue's answer, and at initState it may not have arrived yet.
-    if (_fromCode == 'other' && _fromOther.text.trim() == _seededFrom) {
-      _fromCode = '';
-      _fromOther.clear();
-      _applyFromCity(_seededFrom);
+    await Future.wait([
+      ShippingRepository.instance.loadOptions(),
+      ListingsRepository.instance.categories().then((cats) {
+        if (mounted) setState(() => _categories = cats);
+      }).catchError((Object _) {
+        // The category picker is the only thing that needs these, and it has
+        // its own empty state.
+      }),
+      _seedEnds(),
+    ]);
+    if (!mounted) return;
+    setState(() => _seeding = false);
+    if (_step == ShippingStep.quote) {
+      if (_to == null) {
+        // Nothing to go on: the answer needs one question, so ask it.
+        WidgetsBinding.instance.addPostFrameCallback((_) => _pickTo());
+      } else {
+        _fetchQuote();
+      }
     }
-    try {
-      final cats = await ListingsRepository.instance.categories();
-      if (mounted) setState(() => _categories = cats);
-    } catch (_) {
-      // The category picker is the only thing that needs these, and it has its
-      // own empty state. A shipping request is not worth failing over a list.
+  }
+
+  /// The ends we can fill without asking.
+  Future<void> _seedEnds() async {
+    final city = (widget.initialFromCity ?? '').trim();
+    if (_listing == null && _from == null && city.isNotEmpty) {
+      final hits = await PlacesRepository.instance.search(city.split(',').first, limit: 5);
+      final hit = hits.where((p) => p.kind == 'city' || p.kind == 'quarter' || p.kind == 'district').firstOrNull ?? hits.firstOrNull;
+      if (hit != null && _from == null) _from = PickedPlace(place: hit, lat: hit.lat, lng: hit.lng);
     }
-    if (mounted) setState(() {});
+
+    if (_to != null) return;
+    PickedPlace? to;
+    if (AuthService.instance.userId != null) {
+      await PlacesRepository.instance.loadAddresses();
+      final d = PlacesRepository.instance.defaultAddress;
+      if (d != null && (d.place != null || d.placeId != null)) to = PickedPlace.fromAddress(d);
+    }
+    to ??= await PlacesRepository.instance.lastTo();
+    if (to == null) {
+      // Only a position we already have: asking for permission is for when
+      // somebody presses "Use my location", not for opening a screen.
+      final c = LocationService.instance.cached;
+      if (c != null) {
+        final p = await PlacesRepository.instance.reverse(c.lat, c.lng);
+        if (p != null) to = PickedPlace(place: p, lat: c.lat, lng: c.lng);
+      }
+    }
+    if (to != null && _to == null && mounted) _takeTo(to);
   }
 
   ShippingOptions get _options => ShippingRepository.instance.options.value;
@@ -206,80 +243,69 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
     contactPhone: _phone.text,
   );
 
-  // The label, not the code. These columns are free text either way — the
-  // "somewhere else" path has always written prose into them — and the desk
-  // reads them raw in the queue, where "douala-akwa" and "cn" are worse than
-  // useless once there are forty-six of them.
-  String get _fromLocation => _fromCode == 'other'
-      ? _fromOther.text.trim()
-      : _placeLabel(_options.from, _fromCode);
-  String get _toLocation => _toCode == 'other'
-      ? _toOther.text.trim()
-      : _placeLabel(_options.to, _toCode);
-
-  String _placeLabel(List<ShippingPlace> places, String code) {
-    if (code.isEmpty) return '';
-    for (final place in places) {
-      if (place.code == code) return place.storedLabel;
-    }
-    // A code the catalogue no longer carries. The code itself is still a
-    // truthful answer, and refusing to submit over it would not be.
-    return code;
+  /// What the desk reads: the seller's shop as the server resolved it, or the
+  /// place they picked.
+  String get _fromLocation {
+    final from = _from;
+    if (from != null) return from.line(_lang);
+    if (_listing == null) return '';
+    final resolved = _quote?.from.label ?? '';
+    if (resolved.isNotEmpty) return resolved;
+    final city = (_listing!.city ?? '').trim();
+    return city.isNotEmpty ? city : 'Seller';
   }
+
+  String get _toLocation => _to?.line(_lang) ?? '';
 
   void _takeListing(Listing listing) {
     _listing = listing;
     _source = ShippingSource.mambanda;
+    // The seller's shop is the From now; an earlier pick no longer applies.
+    _from = null;
     // The listing already answers these; leave them editable but filled.
     if ((_categorySlug ?? '').isEmpty && listing.categorySlug.isNotEmpty) {
       _categorySlug = listing.categorySlug;
     }
-    _applyFromCity(listing.city ?? '');
   }
 
-  /// Fill From with a city somebody else already knows, if nothing is chosen.
-  ///
-  /// A city that is a place in the catalogue is a route we can price; anything
-  /// else goes in as "somewhere else" with the name typed out, which is one
-  /// the desk quotes by hand. Either way it stays editable — this is a head
-  /// start, not an answer.
-  void _applyFromCity(String? raw) {
-    final city = (raw ?? '').trim();
-    if (city.isEmpty || _fromCode.isNotEmpty) return;
-
-    final match = _matchPlace(city);
-    if (match != null) {
-      _fromCode = match;
-    } else {
-      _fromCode = 'other';
-      _fromOther.text = city;
-      _seededFrom = city;
+  void _takeTo(PickedPlace to) {
+    _to = to;
+    // Prefill what the rider needs from the address; never overwrite typing.
+    final directions = [to.street, to.details].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+    if (_address.text.trim().isEmpty && directions.isNotEmpty) _address.text = directions;
+    final a = to.address;
+    if (a != null) {
+      if ((a.contactName ?? '').isNotEmpty && _name.text.trim().isEmpty) _name.text = a.contactName!;
+      if ((a.phone ?? '').isNotEmpty && _phone.text.trim().isEmpty) _phone.text = a.phone!;
     }
   }
 
-  /// The catalogue code for a written-out city, or null.
-  ///
-  /// Sellers write their city the way people say it — "Akwa, Douala" — while
-  /// the catalogue carries the pickup point alone, "Akwa". Matching the whole
-  /// string only, as this did, sent a route we can price to the desk for a
-  /// hand quote instead.
-  ///
-  /// Comma-separated parts are tried in order, so the narrower half wins:
-  /// "Akwa, Douala" collects in Akwa, not merely somewhere in Douala. Parts are
-  /// still matched whole — a substring test would read "Akwa Ibom", six hundred
-  /// miles away in Nigeria, as the Douala quarter.
-  String? _matchPlace(String city) {
-    final parts = [city, ...city.split(',')]
-        .map((p) => p.trim().toLowerCase())
-        .where((p) => p.isNotEmpty);
+  Future<void> _pickTo() async {
+    if (!mounted) return;
+    final picked = await pickAddress(
+      context,
+      title: context.l10n.addrPickToTitle,
+      initial: _to?.address == null ? _to : null,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _takeTo(picked));
+    unawaited(PlacesRepository.instance.rememberTo(picked));
+    if (_step == ShippingStep.quote) _fetchQuote();
+  }
 
-    for (final part in parts) {
-      final hit = _options.from
-          .where((p) => p.label.values.any((l) => l.trim().toLowerCase() == part))
-          .firstOrNull;
-      if (hit != null) return hit.code;
-    }
-    return null;
+  Future<void> _pickFrom() async {
+    final picked = await pickAddress(
+      context,
+      title: context.l10n.addrPickFromTitle,
+      initial: _from?.address == null ? _from : null,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _from = picked;
+      final directions = [picked.street, picked.details].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
+      if (_pickupAddress.text.trim().isEmpty && directions.isNotEmpty) _pickupAddress.text = directions;
+    });
+    if (_step == ShippingStep.quote) _fetchQuote();
   }
 
   Future<void> _pickListing() async {
@@ -349,6 +375,14 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
   /// snackbar and leaving them to hunt for it.
   void _revealFirstMissing() {
     final first = _draft.missingIn(_step).firstOrNull;
+    if (first == ShippingField.to) {
+      _pickTo();
+      return;
+    }
+    if (first == ShippingField.from && _listing == null) {
+      _pickFrom();
+      return;
+    }
     if (first == null) return;
     final ctx = _keys[first]?.currentContext;
     if (ctx == null) return;
@@ -374,7 +408,9 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
     _formKey.currentState?.validate();
     final missing = _draft.missingIn(_step);
     if (missing.isNotEmpty) {
-      _toast(context.l10n.shipFixFields, error: true);
+      if (!(missing.first == ShippingField.to || missing.first == ShippingField.from)) {
+        _toast(context.l10n.shipFixFields, error: true);
+      }
       _revealFirstMissing();
       return;
     }
@@ -386,91 +422,128 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
   }
 
   void _back() {
-    if (_step == ShippingStep.values.first) {
+    if (_step.index <= _entry.index) {
       Navigator.maybePop(context);
       return;
     }
     _goTo(ShippingStep.values[_step.index - 1]);
   }
 
-  /// Whether the catalogue could even be asked. "Somewhere else" on either end
-  /// or a size of "other" is the desk's to price, and asking would only round
-  /// trip to be told so.
-  bool get _canQuote =>
-      _fromCode.isNotEmpty &&
-      _fromCode != 'other' &&
-      _toCode.isNotEmpty &&
-      _toCode != 'other' &&
-      _sizeCode.isNotEmpty &&
-      _sizeCode != ShippingDraft.customSize;
+  /// The size the request carries: theirs, else the one the quote assumed.
+  String get _effectiveSize {
+    if (_sizeCode.isNotEmpty) return _sizeCode;
+    return _quote?.sizeKey ?? ShippingDraft.customSize;
+  }
 
   Future<void> _fetchQuote({bool force = false}) async {
-    if (!_canQuote) {
+    final to = _to;
+    if (to == null || (_listing == null && _from == null)) {
       setState(() {
-        _quote = ShippingQuote.manual;
+        _quote = null;
         _quoteKey = null;
-        _tier = null;
-        _carriers = const [];
-        _carrierId = null;
+        _quoteFailed = false;
       });
       return;
     }
-    final key = '$_fromCode|$_toCode|$_sizeCode';
-    if (!force && key == _quoteKey && _quote != null) return;
+    String keyFor(String size) => '${_listing?.id}|${_from?.end.key}|${to.end.key}|$size|$_itemWayChoice';
+    if (!force && keyFor(_sizeCode) == _quoteKey && _quote != null) return;
     setState(() {
       _quoteLoading = true;
       _quoteFailed = false;
     });
     try {
-      // The carrier list is a bonus: if it fails, the house tiers still show.
-      final carriersF = ShippingRepository.instance
-          .carrierQuote(fromPlace: _fromCode, toPlace: _toCode, sizeKey: _sizeCode)
-          .catchError((Object e) {
-        debugPrint('[shipping] carrier quote failed ($e)');
-        return <CarrierOffer>[];
-      });
-      final q = await ShippingRepository.instance.quote(
-        fromPlace: _fromCode,
-        toPlace: _toCode,
+      final q = await PlacesRepository.instance.quotes(
+        listingId: _listing?.id,
+        from: _from?.end,
+        to: to.end,
         sizeKey: _sizeCode,
+        lang: _lang,
+        itemPayment: _itemWayChoice,
       );
-      final carriers = await carriersF;
-      if (!mounted) return;
+      if (!mounted || _to != to) return;
       setState(() {
         _quote = q;
-        _carriers = carriers;
-        if (!carriers.any((c) => c.carrierId == _carrierId)) _carrierId = null;
-        _quoteKey = key;
         _quoteLoading = false;
-        // Keep their pick if it is still on offer; otherwise the cheapest.
-        _tier = _carrierId != null
-            ? null
-            : q.options.any((o) => o.tier == _tier)
-            ? _tier
-            : q.cheapest?.tier;
+        // The size the server defaulted from the category becomes theirs,
+        // still changeable on the item step.
+        if (_sizeCode.isEmpty && q.sizeKey != null && _options.sizes.containsKey(q.sizeKey)) {
+          _sizeCode = q.sizeKey!;
+        }
+        _quoteKey = keyFor(_sizeCode);
+        final priced = q.priced;
+        if (!priced.any((o) => o.key == _optionKey)) {
+          _optionKey = (priced.where((o) => o.badges.contains('recommended')).firstOrNull ?? priced.firstOrNull)?.key;
+        }
       });
     } catch (e) {
-      debugPrint('[shipping] quote failed ($e)');
+      debugPrint('[shipping] quotes failed ($e)');
       if (!mounted) return;
       setState(() {
         _quoteLoading = false;
         _quoteFailed = true;
         _quote = null;
         _quoteKey = null;
-        _tier = null;
       });
     }
   }
 
-  ShippingQuoteOption? get _selected =>
-      _quote?.options.where((o) => o.tier == _tier).firstOrNull;
-
-  CarrierOffer? get _carrier =>
-      _carriers.where((c) => c.carrierId == _carrierId).firstOrNull;
+  QuoteOption? get _selected =>
+      _quote?.priced.where((o) => o.key == _optionKey).firstOrNull;
 
   /// A price is on the table and one option is chosen.
-  bool get _isQuoted =>
-      _carrier != null || (_quote?.quotable == true && _selected != null);
+  bool get _isQuoted => _selected != null;
+
+  /// The listing's price when it is firm; null when it is agreed in the chat
+  /// (negotiable, on request) or there is no listing.
+  int? get _itemCents {
+    final l = _listing;
+    if (l == null || l.hasNoAmount || l.priceMode == 'negotiable' || l.priceCents <= 0) return null;
+    return l.priceCents;
+  }
+
+  /// The item as the server priced it. Null before the server knows doc 20,
+  /// in which case the listing's own price stands in.
+  QuoteItem? get _item => _quote?.item;
+
+  /// `door`: the rider collects the item; `direct`: the buyer pays the shop.
+  String get _itemWay => _item?.way ?? (_itemCents != null ? 'door' : 'direct');
+
+  int? get _itemPriceCents => _item?.priceCents ?? _itemCents;
+
+  /// The one number the buyer hands the rider: item + delivery at the door,
+  /// or the delivery alone when the item is paid to the shop.
+  int? get _doorTotalCents {
+    final chosen = _selected;
+    if (chosen == null || _listing == null) return null;
+    if (_itemWay == 'direct') return chosen.priceCents;
+    final item = _itemPriceCents;
+    return item == null ? null : item + chosen.priceCents;
+  }
+
+  /// The cash fee on the door way: known when this quote priced the door.
+  int _cashFeeFor(QuoteOption o) => _itemWay == 'door' ? o.codFeeCents : 0;
+
+  void _chooseItemWay(String way) {
+    if (way == _itemWay) return;
+    setState(() => _itemWayChoice = way);
+    // The cash fee depends on it, so ask again.
+    _fetchQuote(force: true);
+  }
+
+  Widget _payBox(QuoteOption? chosen, String currency) => _PayBox(
+    itemCents: _itemPriceCents,
+    way: _itemWay,
+    deliveryCents: chosen == null ? null : chosen.priceCents - (_itemWay == 'door' ? chosen.codFeeCents : 0),
+    cashFeeCents: chosen != null && _itemWay == 'door' ? chosen.codFeeCents : 0,
+    currency: currency,
+  );
+
+  String get _itemTitle {
+    final l10n = context.l10n;
+    final t = _listing?.title ??
+        (_description.text.trim().isNotEmpty ? _description.text.trim() : _url.text.trim());
+    return t.isEmpty ? l10n.shipSummaryItem : t;
+  }
 
   Future<void> _submit() async {
     if (_submitting) return;
@@ -483,9 +556,8 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
 
     setState(() => _submitting = true);
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode == 'fr'
-        ? 'fr'
-        : 'en';
+    final locale = _lang;
+    final to = _to;
 
     try {
       final paths = <String>[];
@@ -493,18 +565,19 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
         paths.add(await ListingsRepository.instance.uploadChatFile(photo));
       }
 
-      final carrier = _carrier;
-      if (carrier != null) {
-        final title = _listing?.title ??
-            (_description.text.trim().isNotEmpty ? _description.text.trim() : _url.text.trim());
+      final chosen = _selected;
+      if (chosen != null && chosen.isCarrier) {
+        final title = _itemTitle;
         final request = await ShippingRepository.instance.bookCarrier(
-          carrierId: carrier.carrierId,
+          carrierId: chosen.carrierId!,
           listingId: _listing?.id,
-          itemTitle: title.isEmpty ? l10n.shipSummaryItem : title,
+          itemTitle: title,
           itemDescription: _description.text.trim(),
-          sizeKey: _sizeCode,
-          fromPlace: _fromCode,
-          toPlace: _toCode,
+          sizeKey: _effectiveSize,
+          fromEnd: _from?.end,
+          toEnd: to?.end,
+          serviceLevel: chosen.serviceLevel,
+          itemPayment: _item?.way,
           pickupAddress: _pickupAddress.text,
           pickupContactName: _pickupName.text,
           pickupPhone: _pickupPhone.text,
@@ -514,11 +587,12 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
           note: _note.text,
           locale: locale,
         );
+        if (to != null) unawaited(PlacesRepository.instance.rememberTo(to));
         if (!mounted) return;
         await ChatRepository.instance.refresh();
         unawaited(ShippingRepository.instance.refreshMine());
         if (!mounted) return;
-        _toast(l10n.shipCarrierBooked(carrier.name));
+        _toast(l10n.shipCarrierBooked(chosen.carrierName));
         if (request != null) {
           Navigator.pushReplacement(
             context,
@@ -531,6 +605,7 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
       }
 
       final budget = _budget.text.trim();
+      final size = _effectiveSize;
       final result = await ShippingRepository.instance.create(
         source: _source == ShippingSource.mambanda ? 'mambanda' : 'external',
         listingId: _listing?.id,
@@ -538,20 +613,21 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
         productUrl: _url.text.trim(),
         description: _description.text.trim(),
         categorySlug: _categorySlug,
-        sizeKey: _sizeCode.isEmpty ? ShippingDraft.customSize : _sizeCode,
-        sizeCustom: _sizeCode == ShippingDraft.customSize || _sizeCode.isEmpty
+        sizeKey: size,
+        sizeCustom: size == ShippingDraft.customSize
             ? (_sizeCustom.text.trim().isEmpty
                   ? l10n.shipSizeNoPresets
                   : _sizeCustom.text.trim())
             : null,
-        budgetCents: budget.isEmpty
+        budgetCents: budget.isEmpty || chosen != null
             ? null
             : toMinorUnits(num.tryParse(budget) ?? 0, currency: 'XAF'),
         fromLocation: _fromLocation,
         toLocation: _toLocation,
-        fromPlace: _fromCode == 'other' ? null : _fromCode,
-        toPlace: _toCode == 'other' ? null : _toCode,
-        tier: _isQuoted ? _tier : null,
+        fromEnd: _from?.end,
+        toEnd: to?.end,
+        serviceLevel: chosen?.serviceLevel,
+        itemPayment: _item?.way,
         contactName: _name.text.trim(),
         contactPhone: _phone.text.trim(),
         deliveryAddress: _address.text.trim(),
@@ -562,6 +638,7 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
         photoPaths: paths,
         locale: locale,
       );
+      if (to != null) unawaited(PlacesRepository.instance.rememberTo(to));
 
       if (!mounted) return;
       // The thread exists now; make sure the inbox knows before they can tap
@@ -615,7 +692,7 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
     final l10n = context.l10n;
     final showsBar = !(_step == ShippingStep.item && _source == null);
     return PopScope(
-      canPop: _step == ShippingStep.values.first,
+      canPop: _step.index <= _entry.index,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -648,7 +725,7 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      if (_step != ShippingStep.values.first) ...[
+                      if (_step.index > _entry.index) ...[
                         OutlinedButton(
                           onPressed: _submitting ? null : _back,
                           style: OutlinedButton.styleFrom(
@@ -664,7 +741,8 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
                       ],
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: _submitting ? null : _next,
+                          key: const Key('ship-next'),
+                          onPressed: _submitting || (_step == ShippingStep.quote && _quoteLoading) ? null : _next,
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(double.infinity, 52),
                             shape: RoundedRectangleBorder(
@@ -682,6 +760,10 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
                               : Text(
                                   _step != ShippingStep.confirm
                                       ? l10n.shipContinue
+                                      : _doorTotalCents != null
+                                      ? l10n.shipConfirmPayDoor(
+                                          formatPrice(_doorTotalCents!, currency: _quote?.currency ?? 'XAF'),
+                                        )
                                       : _isQuoted
                                       ? l10n.shipConfirmRequest
                                       : l10n.shipSubmit,
@@ -697,6 +779,16 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
               ),
       ),
     );
+  }
+
+  String _sizeLabel() {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context);
+    final size = _options.sizes[_effectiveSize];
+    if (_effectiveSize == ShippingDraft.customSize || size == null) {
+      return _sizeCustom.text.trim().isEmpty ? l10n.shipSizeOther : _sizeCustom.text.trim();
+    }
+    return size.labelFor(locale);
   }
 
   List<Widget> _stepBody() {
@@ -735,27 +827,33 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
           ],
         ];
 
-      case ShippingStep.route:
-        return [
-          Text(
-            l10n.shipRouteIntro,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          _SectionTitle(l10n.shipPickupTitle),
-          const SizedBox(height: 10),
-          ..._fromPlaceFields(),
-          const SizedBox(height: 24),
-          _SectionTitle(l10n.shipDeliveryTitle),
-          const SizedBox(height: 10),
-          ..._toPlaceFields(),
-        ];
-
       case ShippingStep.quote:
-        final locale = Localizations.localeOf(context);
-        if (_quoteLoading) {
-          return [
-            const SizedBox(height: 40),
+        final q = _quote;
+        final priced = q?.priced ?? const <QuoteOption>[];
+        return [
+          _routeCard(),
+          if (_listing != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.shipItemLine(_listing!.title, _sizeLabel()),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _goTo(ShippingStep.item),
+                  child: Text(l10n.shipEditItem),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 14),
+          if (_seeding || _quoteLoading) ...[
+            const SizedBox(height: 28),
             const Center(child: CircularProgressIndicator()),
             const SizedBox(height: 16),
             Center(
@@ -764,11 +862,16 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
             ),
-          ];
-        }
-        if (_quoteFailed) {
-          return [
-            const SizedBox(height: 24),
+          ] else if (_to == null || (_listing == null && _from == null)) ...[
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const Key('ship-choose-to'),
+              onPressed: _from == null && _listing == null ? _pickFrom : _pickTo,
+              icon: const Icon(Icons.search),
+              label: Text(_from == null && _listing == null ? l10n.shipChooseFrom : l10n.shipChooseTo),
+              style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
+            ),
+          ] else if (_quoteFailed) ...[
             Text(
               l10n.shipQuoteFailed,
               style: TextStyle(color: scheme.onSurfaceVariant),
@@ -781,119 +884,108 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
             ),
             const SizedBox(height: 20),
             const _ManualQuoteCard(),
-          ];
-        }
-        final q = _quote;
-        final carrierCards = <Widget>[
-          if (_carriers.isNotEmpty) ...[
-            const SizedBox(height: 14),
+          ] else if (priced.isEmpty) ...[
+            const _ManualQuoteCard(),
+            if (_listing != null) ...[
+              const SizedBox(height: 14),
+              _payBox(null, _listing!.currency),
+            ],
+          ] else ...[
             Text(
-              l10n.shipCarriersTitle,
+              l10n.shipOptionsTitle,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              l10n.shipCarriersIntro,
+              l10n.shipOptionsIntro,
               style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 14),
-            for (final c in _carriers) ...[
-              _CarrierCard(
-                offer: c,
-                currency: q?.currency ?? 'XAF',
-                selected: c.carrierId == _carrierId,
-                onTap: () => setState(() {
-                  _carrierId = c.carrierId;
-                  _tier = null;
-                }),
+            for (final o in priced) ...[
+              _OptionCard(
+                option: o,
+                currency: q!.currency,
+                selected: o.key == _optionKey,
+                onTap: () => setState(() => _optionKey = o.key),
               ),
               const SizedBox(height: 10),
             ],
+            // From a product, the trip is only half of it: say what the item
+            // costs and that both are paid together, at the door.
+            if (_listing != null) ...[
+              const SizedBox(height: 4),
+              _payBox(_selected, q!.currency),
+            ],
           ],
-        ];
-        if (q == null || !q.quotable) {
-          return [const _ManualQuoteCard(), ...carrierCards];
-        }
-        return [
-          Text(
-            l10n.shipQuoteTitle,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.shipQuoteIntro(l10n.shipRoute(_fromLocation, _toLocation)),
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 14),
-          for (final o in q.options) ...[
-            _TierCard(
-              option: o,
-              locale: locale,
-              currency: q.currency,
-              selected: o.tier == _tier,
-              onTap: () => setState(() {
-                _tier = o.tier;
-                _carrierId = null;
-              }),
-            ),
-            const SizedBox(height: 10),
-          ],
-          ...carrierCards,
         ];
 
       case ShippingStep.confirm:
-        final locale = Localizations.localeOf(context);
-        final size = _options.sizes[_sizeCode];
-        final sizeLabel = _sizeCode == ShippingDraft.customSize || size == null
-            ? (_sizeCustom.text.trim().isEmpty
-                  ? l10n.shipSizeOther
-                  : _sizeCustom.text.trim())
-            : size.labelFor(locale);
         final chosen = _selected;
-        final chosenCarrier = _carrier;
+        final currency = _quote?.currency ?? 'XAF';
+        final pickup = [
+          const SizedBox(height: 24),
+          _SectionTitle(l10n.shipSenderTitle),
+          const SizedBox(height: 10),
+          ..._pickupContactFields(),
+        ];
         return [
           _SummaryCard(
             rows: [
-              (
-                l10n.shipSummaryItem,
-                _listing?.title ??
-                    (_description.text.trim().isNotEmpty
-                        ? _description.text.trim()
-                        : _url.text.trim()),
-              ),
+              (l10n.shipSummaryItem, _itemTitle),
               (
                 l10n.shipSummaryRoute,
                 l10n.shipRoute(_fromLocation, _toLocation),
               ),
-              (l10n.shipSummarySize, sizeLabel),
-              if (chosenCarrier != null)
+              (l10n.shipSummarySize, _sizeLabel()),
+              if (chosen != null)
                 (
                   l10n.shipSummaryCarrier,
-                  chosenCarrier.etaMinH != null && chosenCarrier.etaMaxH != null
-                      ? '${chosenCarrier.name} · ${l10n.shipCarrierEtaHours(chosenCarrier.etaMinH!, chosenCarrier.etaMaxH!)}'
-                      : chosenCarrier.name,
-                ),
-              if (chosen != null && chosenCarrier == null)
-                (
-                  l10n.shipSummaryTier,
-                  '${chosen.labelFor(locale)} · ${etaText(l10n, chosen.etaDaysMin, chosen.etaDaysMax)}',
+                  [
+                    chosen.carrierName,
+                    if (chosen.serviceName.isNotEmpty) chosen.serviceName,
+                    ?(chosen.promiseLabel ?? chosen.etaLabel),
+                  ].join(' · '),
                 ),
             ],
-            price: chosenCarrier != null
-                ? formatPrice(chosenCarrier.priceCents, currency: _quote?.currency ?? 'XAF')
-                : chosen == null
-                ? null
-                : formatPrice(
-                    chosen.priceCents,
-                    currency: _quote?.currency ?? 'XAF',
-                  ),
+            price: chosen == null ? null : formatPrice(chosen.priceCents, currency: currency),
+            priceLabel: _listing != null ? l10n.shipPayDelivery : null,
           ),
+          if (_listing != null) ...[
+            const SizedBox(height: 12),
+            if (_item?.canChoose == true && chosen != null) ...[
+              _ItemWayPicker(
+                way: _itemWay,
+                doorTotal: _itemPriceCents == null ? null : formatPrice(_itemPriceCents! + chosen.priceCents - chosen.codFeeCents + _cashFeeFor(chosen), currency: currency),
+                directTotal: formatPrice(chosen.priceCents - (_itemWay == 'door' ? chosen.codFeeCents : 0), currency: currency),
+                onChanged: _quoteLoading ? null : _chooseItemWay,
+              ),
+              const SizedBox(height: 12),
+            ],
+            _payBox(chosen, currency),
+            const SizedBox(height: 12),
+            _WhenBox(
+              doorLine: _doorTotalCents == null
+                  ? l10n.shipWhenDoorAgreed
+                  : _itemWay == 'direct'
+                  ? l10n.shipWhenDoorDeliveryOnly(formatPrice(_doorTotalCents!, currency: currency))
+                  : l10n.shipWhenDoor(formatPrice(_doorTotalCents!, currency: currency)),
+            ),
+          ],
+          // From a product the seller's shop is the pickup; their details are
+          // for the rare case the buyer knows better, so they wait folded.
+          if (_listing != null)
+            Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: _SectionTitle(l10n.shipSellerContactTitle),
+                children: [..._pickupContactFields(), const SizedBox(height: 8)],
+              ),
+            )
+          else
+            ...pickup,
           const SizedBox(height: 24),
-          _SectionTitle(l10n.shipPickupTitle),
-          const SizedBox(height: 10),
-          ..._pickupContactFields(),
-          const SizedBox(height: 24),
-          _SectionTitle(l10n.shipDeliveryTitle),
+          _SectionTitle(l10n.shipReceiverTitle),
           const SizedBox(height: 10),
           ..._deliveryContactFields(),
           const SizedBox(height: 24),
@@ -919,6 +1011,89 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
           ],
         ];
     }
+  }
+
+  /// From and To, as one card: tap an end to change it. A product's From is
+  /// the seller's shop and is not theirs to move.
+  Widget _routeCard() {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final listing = _listing;
+    final shopPlace = _quote?.from.label ?? '';
+    final fromText = listing != null
+        ? (shopPlace.isNotEmpty ? l10n.shipFromShop(shopPlace) : l10n.shipFromSeller)
+        : (_from?.line(_lang) ?? l10n.shipChooseFrom);
+    final toText = _to?.line(_lang) ?? l10n.shipChooseTo;
+    Widget end({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required String text,
+      required bool set,
+      VoidCallback? onTap,
+    }) =>
+        InkWell(
+          key: key,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            child: Row(
+              children: [
+                Icon(icon, color: tokens.accentInk),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                      Text(
+                        text,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: set ? null : tokens.accentInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onTap != null) Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+              ],
+            ),
+          ),
+        );
+    return Container(
+      key: _keys[ShippingField.from],
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          end(
+            key: const Key('ship-from'),
+            icon: listing != null ? Icons.storefront_outlined : Icons.trip_origin,
+            label: l10n.shipFromLabel,
+            text: fromText,
+            set: listing != null || _from != null,
+            onTap: listing != null ? null : _pickFrom,
+          ),
+          Divider(height: 1, color: scheme.outlineVariant),
+          end(
+            key: const Key('ship-to'),
+            icon: Icons.location_on_outlined,
+            label: l10n.shipToLabel,
+            text: toText,
+            set: _to != null,
+            onTap: _pickTo,
+          ),
+        ],
+      ),
+    );
   }
 
   // ── The one decision the rest of the form hangs off ─────────────────────────
@@ -1189,6 +1364,8 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
         )
       else ...[
         DropdownButtonFormField<String>(
+          // Keyed on the value: the quote can fill the size in after build.
+          key: ValueKey('size-$_categorySlug-$_sizeCode'),
           initialValue: _sizeCode.isEmpty ? null : _sizeCode,
           isExpanded: true,
           decoration: _field(l10n.shipSizeLabel),
@@ -1244,67 +1421,25 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
     return _options.sizes[code]?.hintFor(locale);
   }
 
-  // ── Where we collect it, and where it goes ─────────────────────────────────
-
-  List<Widget> _fromPlaceFields() {
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context);
-    return [
-      Container(
-        key: _keys[ShippingField.from],
-        child: _placeDropdown(
-          label: l10n.shipFromLabel,
-          places: _options.from,
-          selected: _fromCode,
-          locale: locale,
-          onPick: (code) => setState(() => _fromCode = code),
-        ),
-      ),
-      if (_fromCode == 'other') ...[
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _fromOther,
-          onChanged: (_) => setState(() {}),
-          decoration: _field(l10n.shipOtherPlace),
-        ),
-      ],
-    ];
-  }
-
-  List<Widget> _toPlaceFields() {
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context);
-    return [
-      Container(
-        key: _keys[ShippingField.to],
-        child: _placeDropdown(
-          label: l10n.shipToLabel,
-          places: _options.to,
-          selected: _toCode,
-          locale: locale,
-          onPick: (code) => setState(() => _toCode = code),
-        ),
-      ),
-      if (_toCode == 'other') ...[
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: _toOther,
-          onChanged: (_) => setState(() {}),
-          decoration: _field(l10n.shipOtherPlace),
-        ),
-      ],
-    ];
-  }
-
   List<Widget> _pickupContactFields() {
     final l10n = context.l10n;
+    final from = _from;
+    final lang = Localizations.localeOf(context).languageCode == 'fr' ? 'fr' : 'en';
     return [
+      // The place is already chosen; this only adds what the rider looks for.
+      if (from != null && _listing == null) ...[
+        _PlaceRow(
+          label: l10n.shipPickUpFrom,
+          line: from.line(lang),
+          onChange: _pickFrom,
+        ),
+        const SizedBox(height: 12),
+      ],
       TextFormField(
         controller: _pickupAddress,
-        decoration: _field(
-          l10n.shipPickupAddressLabel,
-          hint: l10n.shipPickupAddressHint,
-        ),
+        decoration: from != null
+            ? _field(l10n.shipPickupDirectionsLabel, hint: l10n.shipPickupDirectionsHint)
+            : _field(l10n.shipPickupAddressLabel, hint: l10n.shipPickupAddressHint),
       ),
       const SizedBox(height: 12),
       TextFormField(
@@ -1325,15 +1460,28 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
 
   List<Widget> _deliveryContactFields() {
     final l10n = context.l10n;
+    final to = _to;
+    final lang = Localizations.localeOf(context).languageCode == 'fr' ? 'fr' : 'en';
     return [
-      TextFormField(
-        controller: _address,
-        decoration: _field(l10n.shipAddressLabel, hint: l10n.shipAddressHint),
-      ),
-      const SizedBox(height: 12),
+      // Where it goes was answered on the price step: show it, don't ask again.
+      if (to != null) ...[
+        _PlaceRow(
+          label: l10n.shipDeliverTo,
+          line: to.line(lang),
+          onChange: () async {
+            final before = _to;
+            await _pickTo();
+            // A new end changes the price; go back and show the new one.
+            if (!mounted || identical(before, _to)) return;
+            setState(() => _step = ShippingStep.quote);
+            _fetchQuote();
+          },
+        ),
+        const SizedBox(height: 12),
+      ],
       TextFormField(
         controller: _name,
-        decoration: _field(l10n.shipNameLabel, hint: l10n.shipDeliveryNameHint),
+        decoration: _field(l10n.shipReceiverNameLabel, hint: l10n.shipDeliveryNameHint),
       ),
       const SizedBox(height: 12),
       TextFormField(
@@ -1341,35 +1489,19 @@ class _ShippingRequestScreenState extends State<ShippingRequestScreen> {
         controller: _phone,
         keyboardType: TextInputType.phone,
         onChanged: (_) => setState(() {}),
-        decoration: _field(l10n.shipPhoneLabel),
+        decoration: _field(l10n.shipReceiverPhoneLabel),
         validator: (_) => _draft.missing.contains(ShippingField.phone)
             ? l10n.shipPhoneRequired
             : null,
       ),
+      const SizedBox(height: 12),
+      TextFormField(
+        controller: _address,
+        decoration: to != null
+            ? _field(l10n.shipRiderDirectionsLabel, hint: l10n.shipRiderDirectionsHint)
+            : _field(l10n.shipAddressLabel, hint: l10n.shipAddressHint),
+      ),
     ];
-  }
-
-  /// A place, as a dropdown.
-  ///
-  /// Chips were a wrap of fifteen destinations that pushed everything below
-  /// them off the screen and looked like an answer already given. A dropdown
-  /// is one line whether the list holds six entries or sixty.
-  Widget _placeDropdown({
-    required String label,
-    required List<ShippingPlace> places,
-    required String selected,
-    required Locale locale,
-    required void Function(String code) onPick,
-  }) {
-    if (places.isEmpty) return const SizedBox.shrink();
-    return _SearchableDropdown(
-      label: label,
-      selected: selected,
-      entries: [
-        for (final place in places) (place.code, place.labelFor(locale)),
-      ],
-      onPick: onPick,
-    );
   }
 
   InputDecoration _field(String label, {String? hint}) => InputDecoration(
@@ -1400,7 +1532,6 @@ class _StepHeader extends StatelessWidget {
     final tokens = context.tokens;
     final labels = {
       ShippingStep.item: l10n.shipStepItem,
-      ShippingStep.route: l10n.shipStepRoute,
       ShippingStep.quote: l10n.shipStepQuote,
       ShippingStep.confirm: l10n.shipStepConfirm,
     };
@@ -1477,18 +1608,17 @@ class _StepHeader extends StatelessWidget {
   }
 }
 
-/// One way to have it delivered.
-class _TierCard extends StatelessWidget {
-  const _TierCard({
+/// One way to send it: who, how fast (as a promise), what it costs, and why
+/// it is on top (recommended, cheapest, fastest, the seller's own courier).
+class _OptionCard extends StatelessWidget {
+  const _OptionCard({
     required this.option,
-    required this.locale,
     required this.currency,
     required this.selected,
     required this.onTap,
   });
 
-  final ShippingQuoteOption option;
-  final Locale locale;
+  final QuoteOption option;
   final String currency;
   final bool selected;
   final VoidCallback onTap;
@@ -1498,120 +1628,43 @@ class _TierCard extends StatelessWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    final o = option;
+    final when = o.promiseLabel ?? o.etaLabel;
+    final badges = [
+      for (final b in o.badges)
+        switch (b) {
+          'seller_courier' => l10n.shipBadgeSellerCourier,
+          'recommended' => l10n.shipBadgeRecommended,
+          'cheapest' => l10n.shipBadgeCheapest,
+          'fastest' => l10n.shipBadgeFastest,
+          _ => null,
+        },
+    ].whereType<String>().toList();
     return Material(
       color: scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
+        key: Key('ship-option-${o.key}'),
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? tokens.accentInk : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      option.labelFor(locale),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      etaText(l10n, option.etaDaysMin, option.etaDaysMax),
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatPrice(option.priceCents, currency: currency),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: tokens.accentInk,
-                    ),
-                  ),
-                  Text(
-                    l10n.shipPayOnDelivery,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 12),
-              Icon(
-                selected ? Icons.check_circle : Icons.circle_outlined,
-                color: selected ? tokens.accentInk : scheme.outlineVariant,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One delivery company's offer on the price step: name, price, how soon,
-/// and how many of its riders are free right now.
-class _CarrierCard extends StatelessWidget {
-  const _CarrierCard({
-    required this.offer,
-    required this.currency,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final CarrierOffer offer;
-  final String currency;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final free = offer.availableRiders > 0;
-    return Material(
-      color: scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: selected ? tokens.accentInk : Colors.transparent, width: 2),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: 20,
                 backgroundColor: scheme.surface,
-                backgroundImage: offer.logoUrl != null ? NetworkImage(offer.logoUrl!) : null,
-                child: offer.logoUrl == null
-                    ? Text(offer.name.isEmpty ? '?' : offer.name.characters.first.toUpperCase(),
-                        style: TextStyle(fontWeight: FontWeight.w800, color: tokens.accentInk))
+                backgroundImage: o.logoUrl != null ? NetworkImage(o.logoUrl!) : null,
+                child: o.logoUrl == null
+                    ? Text(
+                        o.carrierName.isEmpty ? '?' : o.carrierName.characters.first.toUpperCase(),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: tokens.accentInk),
+                      )
                     : null,
               ),
               const SizedBox(width: 12),
@@ -1619,42 +1672,74 @@ class _CarrierCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Flexible(
-                        child: Text(offer.name,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                      ),
-                      if (offer.recommended) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: tokens.accentInk, borderRadius: BorderRadius.circular(6)),
-                          child: Text(l10n.shipCarrierBestPrice,
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: scheme.surface)),
-                        ),
-                      ],
-                    ]),
-                    const SizedBox(height: 3),
                     Text(
-                      [
-                        if (offer.etaMinH != null && offer.etaMaxH != null)
-                          l10n.shipCarrierEtaHours(offer.etaMinH!, offer.etaMaxH!),
-                        l10n.shipCarrierRiders(offer.availableRiders),
-                      ].join(' · '),
-                      style: TextStyle(fontSize: 13, color: free ? scheme.onSurfaceVariant : scheme.error),
+                      o.serviceName.isEmpty ? o.carrierName : '${o.carrierName} · ${o.serviceName}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                     ),
+                    if (when != null) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          Icon(Icons.schedule, size: 14, color: scheme.onSurfaceVariant),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(when, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (o.discountLabel != null && o.discountCents > 0) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        l10n.shipDiscountLine(o.discountLabel!, formatPrice(o.discountCents, currency: currency)),
+                        style: const TextStyle(fontSize: 12, color: AppColors.success, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                    if (badges.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final b in badges)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: b == l10n.shipBadgeRecommended ? tokens.accentFill : scheme.surface,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                b,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: b == l10n.shipBadgeRecommended ? tokens.onAccentFill : scheme.onSurface,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
-              Text(
-                formatPrice(offer.priceCents, currency: currency),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: tokens.accentInk),
-              ),
-              const SizedBox(width: 12),
-              Icon(
-                selected ? Icons.check_circle : Icons.circle_outlined,
-                color: selected ? tokens.accentInk : scheme.outlineVariant,
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatPrice(o.priceCents, currency: currency),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: tokens.accentInk),
+                  ),
+                  Text(l10n.shipPayOnDelivery, style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                  const SizedBox(height: 6),
+                  Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    color: selected ? tokens.accentInk : scheme.outlineVariant,
+                  ),
+                ],
               ),
             ],
           ),
@@ -1715,10 +1800,240 @@ class _ManualQuoteCard extends StatelessWidget {
 }
 
 /// The request, read back before it is sent.
+/// The item and the delivery, and the one total paid at the door. When the
+/// item is paid to the shop directly, it says so and the rider's total is the
+/// delivery alone; when the price is agreed in the chat, or the desk prices
+/// the trip, it says that instead of adding up numbers nobody has.
+class _PayBox extends StatelessWidget {
+  const _PayBox({
+    required this.itemCents,
+    required this.way,
+    required this.deliveryCents,
+    required this.cashFeeCents,
+    required this.currency,
+  });
+
+  final int? itemCents;
+
+  /// `door` or `direct`.
+  final String way;
+  final int? deliveryCents;
+  final int cashFeeCents;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final item = itemCents;
+    final delivery = deliveryCents;
+    final direct = way == 'direct';
+    final total = delivery == null
+        ? null
+        : direct
+        ? delivery
+        : (item == null ? null : item + delivery + cashFeeCents);
+    Widget line(String label, String value, {bool strong = false}) => Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: strong ? 15 : 13, fontWeight: strong ? FontWeight.w800 : FontWeight.w500),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: strong ? 16 : 13,
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                color: strong ? tokens.accentInk : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final String note;
+    if (delivery == null) {
+      note = l10n.shipPayDeliveryLater;
+    } else if (direct) {
+      note = l10n.shipPayDirectNote;
+    } else {
+      note = item == null ? l10n.shipPayDoorNoteAgreed : l10n.shipPayDoorNote;
+    }
+    return Container(
+      key: const Key('ship-pay-box'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.payments_outlined, size: 18, color: tokens.accentInk),
+              const SizedBox(width: 8),
+              Text(l10n.shipPayTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          line(
+            l10n.shipPayItem,
+            direct
+                ? l10n.shipPayItemDirect
+                : (item == null ? l10n.shipPayItemAgreed : formatPrice(item, currency: currency)),
+          ),
+          line(l10n.shipPayDelivery, delivery == null ? l10n.shipSummaryPriceManual : formatPrice(delivery, currency: currency)),
+          if (!direct && cashFeeCents > 0) line(l10n.shipPayCashFee, formatPrice(cashFeeCents, currency: currency)),
+          if (total != null) ...[
+            const Divider(height: 16),
+            line(l10n.shipPayTotalDoor, formatPrice(total, currency: currency), strong: true),
+          ],
+          const SizedBox(height: 4),
+          Text(note, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        ],
+      ),
+    );
+  }
+}
+
+/// "How do you want to pay for the item?" — only when the shop allows both.
+class _ItemWayPicker extends StatelessWidget {
+  const _ItemWayPicker({required this.way, required this.doorTotal, required this.directTotal, required this.onChanged});
+
+  final String way;
+  final String? doorTotal;
+  final String directTotal;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    Widget card(String value, IconData icon, String title, String body, String? amount) {
+      final selected = way == value;
+      return Material(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          key: Key('ship-item-way-$value'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: onChanged == null ? null : () => onChanged!(value),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: selected ? tokens.accentInk : Colors.transparent, width: 2),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, color: tokens.accentInk),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(body, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                    ],
+                  ),
+                ),
+                if (amount != null) ...[
+                  const SizedBox(width: 8),
+                  Text(amount, style: TextStyle(fontWeight: FontWeight.w800, color: tokens.accentInk)),
+                ],
+                const SizedBox(width: 6),
+                Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: selected ? tokens.accentInk : scheme.outlineVariant),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.shipWayTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        card('door', Icons.payments_outlined, l10n.shipWayDoor, l10n.shipWayDoorBody, doorTotal),
+        const SizedBox(height: 8),
+        card('direct', Icons.handshake_outlined, l10n.shipWayDirect, l10n.shipWayDirectBody, directTotal),
+      ],
+    );
+  }
+}
+
+/// When money moves: nothing now, the pickup, then the door.
+class _WhenBox extends StatelessWidget {
+  const _WhenBox({required this.doorLine});
+
+  final String doorLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final steps = [
+      (Icons.hourglass_empty, l10n.shipWhenNow),
+      (Icons.storefront_outlined, l10n.shipWhenPickup),
+      (Icons.home_outlined, doorLine),
+    ];
+    return Container(
+      key: const Key('ship-when-box'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.shipWhenTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          for (final (i, (icon, text)) in steps.indexed)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == steps.length - 1 ? 0 : 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, size: 18, color: i == steps.length - 1 ? tokens.accentInk : scheme.onSurfaceVariant),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: TextStyle(fontSize: 13, fontWeight: i == steps.length - 1 ? FontWeight.w700 : FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.rows, this.price});
+  const _SummaryCard({required this.rows, this.price, this.priceLabel});
 
   final List<(String, String)> rows;
+
+  /// "Delivery" from a product, where the item is priced separately below.
+  final String? priceLabel;
 
   /// Null on the manual path, where the desk names the price later.
   final String? price;
@@ -1780,7 +2095,7 @@ class _SummaryCard extends StatelessWidget {
               SizedBox(
                 width: 84,
                 child: Text(
-                  l10n.shipSummaryPrice,
+                  priceLabel ?? l10n.shipSummaryPrice,
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -1882,6 +2197,44 @@ class _PathCard extends StatelessWidget {
               Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An end that was already chosen, shown read-only with a way to change it.
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({required this.label, required this.line, required this.onChange});
+
+  final String label;
+  final String line;
+  final VoidCallback onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        child: Row(
+          children: [
+            Icon(Icons.place_outlined, color: context.tokens.accentInk),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                  const SizedBox(height: 2),
+                  Text(line, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            TextButton(onPressed: onChange, child: Text(context.l10n.addrChange)),
+          ],
         ),
       ),
     );

@@ -4828,4 +4828,541 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sellerDashBoost => 'Booster';
+
+  @override
+  String get addrPickTitle => 'Choisir un lieu';
+
+  @override
+  String get addrPickToTitle => 'Où livrer ?';
+
+  @override
+  String get addrPickFromTitle => 'Où se trouve le colis ?';
+
+  @override
+  String get addrSearchHint => 'Quartier, rue ou repère';
+
+  @override
+  String get addrUseMyLocation => 'Utiliser ma position';
+
+  @override
+  String get addrLocating => 'Localisation…';
+
+  @override
+  String get addrLocationFailed =>
+      'Position introuvable. Cherchez plutôt le lieu.';
+
+  @override
+  String get addrSaved => 'Adresses enregistrées';
+
+  @override
+  String get addrNoResults =>
+      'Rien trouvé. Essayez une autre orthographe ou un repère proche.';
+
+  @override
+  String addrSuggest(String name) {
+    return 'Absent ? Proposer « $name »';
+  }
+
+  @override
+  String get addrSuggested =>
+      'Merci. Nous l\'ajouterons après une vérification.';
+
+  @override
+  String get addrMovePin =>
+      'Déplacez la carte pour mettre l\'épingle sur la porte';
+
+  @override
+  String get addrFinding => 'Recherche du lieu…';
+
+  @override
+  String get addrStreet => 'Rue (facultatif)';
+
+  @override
+  String get addrDetails => 'Indications pour le livreur';
+
+  @override
+  String get addrDetailsHint => 'Derrière la station Total, portail bleu';
+
+  @override
+  String get addrSaveAs => 'Enregistrer comme';
+
+  @override
+  String get addrHome => 'Maison';
+
+  @override
+  String get addrWork => 'Travail';
+
+  @override
+  String get addrShop => 'Boutique';
+
+  @override
+  String get addrDontSave => 'Ne pas enregistrer';
+
+  @override
+  String get addrUseThis => 'Utiliser ce lieu';
+
+  @override
+  String get addrChange => 'Changer';
+
+  @override
+  String get addrBookTitle => 'Mes adresses';
+
+  @override
+  String get addrBookSubtitle => 'Maison, travail et autres lieux de livraison';
+
+  @override
+  String get addrAdd => 'Ajouter une adresse';
+
+  @override
+  String get addrEmpty =>
+      'Aucune adresse enregistrée. Enregistrez Maison ou Travail et les prix de livraison s\'affichent en un geste.';
+
+  @override
+  String get addrDefault => 'Par défaut';
+
+  @override
+  String get addrMakeDefault => 'Définir par défaut';
+
+  @override
+  String get addrEdit => 'Modifier';
+
+  @override
+  String get addrDelete => 'Supprimer';
+
+  @override
+  String get addrDeleteConfirm => 'Supprimer cette adresse ?';
+
+  @override
+  String get addrCancel => 'Annuler';
+
+  @override
+  String get addrSaveFailed =>
+      'Impossible d\'enregistrer l\'adresse. Réessayez.';
+
+  @override
+  String get addrShopPickupTitle => 'Adresse de retrait de la boutique';
+
+  @override
+  String get addrShopPickupHint => 'Où les livreurs récupèrent vos commandes';
+
+  @override
+  String get addrShopPickupNotSet =>
+      'Non définie : les acheteurs ne voient que votre ville';
+
+  @override
+  String get addrShopPickupSaved => 'Adresse de retrait enregistrée';
+
+  @override
+  String get addrOffline =>
+      'La carte a besoin d\'une connexion. Vous pouvez quand même chercher.';
+
+  @override
+  String shipFromShop(String place) {
+    return 'Boutique du vendeur · $place';
+  }
+
+  @override
+  String get shipFromSeller => 'Chez le vendeur';
+
+  @override
+  String get shipChooseTo => 'Choisir la destination';
+
+  @override
+  String get shipChooseFrom => 'Choisir le point de départ';
+
+  @override
+  String get shipOptionsTitle => 'Options de livraison';
+
+  @override
+  String get shipOptionsIntro =>
+      'Le prix se paie à la livraison. Le délai est un engagement du transporteur.';
+
+  @override
+  String get shipBadgeRecommended => 'Recommandé';
+
+  @override
+  String get shipBadgeCheapest => 'Le moins cher';
+
+  @override
+  String get shipBadgeFastest => 'Le plus rapide';
+
+  @override
+  String get shipBadgeSellerCourier => 'Livreur du vendeur';
+
+  @override
+  String shipDiscountLine(String label, String amount) {
+    return '$label : −$amount';
+  }
+
+  @override
+  String shipItemLine(String item, String size) {
+    return '$item · $size';
+  }
+
+  @override
+  String get shipEditItem => 'Changer l\'article ou la taille';
+
+  @override
+  String get shipManualOption => 'Demander un prix au service';
+
+  @override
+  String get shipNoPriceYet =>
+      'Pas encore de prix immédiat pour ce trajet. Le service répond dans la discussion, en général dans l\'heure.';
+
+  @override
+  String get shipReceiverTitle => 'Qui réceptionne';
+
+  @override
+  String get shipReceiverNameLabel => 'Nom de la personne qui réceptionne';
+
+  @override
+  String get shipReceiverPhoneLabel =>
+      'Téléphone de la personne qui réceptionne';
+
+  @override
+  String get shipRiderDirectionsLabel => 'Indications pour le livreur';
+
+  @override
+  String get shipRiderDirectionsHint =>
+      'Facultatif : couleur du portail, étage, un repère proche';
+
+  @override
+  String get shipSenderTitle => 'Qui remet le colis';
+
+  @override
+  String get shipSellerContactTitle => 'Contact du vendeur (facultatif)';
+
+  @override
+  String get shipPickupDirectionsLabel => 'Indications à l’enlèvement';
+
+  @override
+  String get shipPickupDirectionsHint =>
+      'Facultatif : nom de la boutique, numéro d’étal, un repère';
+
+  @override
+  String get shipDeliverTo => 'Livraison à';
+
+  @override
+  String get shipPickUpFrom => 'Enlèvement à';
+
+  @override
+  String get createPhotoTapToEdit =>
+      'Touchez une photo pour la recadrer, la pivoter ou l’ajuster.';
+
+  @override
+  String get createPhotoEdit => 'Modifier la photo';
+
+  @override
+  String get createPhotoEditLoadFailed =>
+      'Impossible d’ouvrir cette photo pour la modifier.';
+
+  @override
+  String get createPhotoEditHint =>
+      'Touchez une photo pour la modifier. Maintenez et glissez pour changer l’ordre ; la première est la couverture.';
+
+  @override
+  String get createPreview => 'Aperçu';
+
+  @override
+  String get createPreviewNote =>
+      'Voici comment les acheteurs verront votre annonce.';
+
+  @override
+  String get createPreviewBack => 'Retour à l’édition';
+
+  @override
+  String get createPreviewPublish => 'Publier';
+
+  @override
+  String get createShowExample => 'Voir un bon exemple';
+
+  @override
+  String get exampleTitle => 'Une bonne annonce';
+
+  @override
+  String exampleIntro(String category) {
+    return 'À quoi ressemble une bonne annonce dans $category, à côté de la vôtre.';
+  }
+
+  @override
+  String get exampleIntroGeneric =>
+      'À quoi ressemble une bonne annonce, à côté de la vôtre.';
+
+  @override
+  String get exampleGood => 'Exemple';
+
+  @override
+  String get exampleYours => 'Votre brouillon';
+
+  @override
+  String get exampleNotYet => 'Pas encore rempli';
+
+  @override
+  String get examplePrice => 'Prix';
+
+  @override
+  String get photoEditorCrop => 'Recadrer et pivoter';
+
+  @override
+  String get photoEditorAdjust => 'Luminosité et contraste';
+
+  @override
+  String get photoEditorAi => 'Retouche IA';
+
+  @override
+  String get photoEditorRemoveBg => 'Supprimer l’arrière-plan';
+
+  @override
+  String get photoEditorEnhance => 'Améliorer';
+
+  @override
+  String get photoEditorComingSoon => 'Bientôt';
+
+  @override
+  String get photoEditorDone => 'Utiliser la photo';
+
+  @override
+  String get photoEditorFailed => 'Impossible d’enregistrer la photo modifiée.';
+
+  @override
+  String get shipPayTitle => 'Ce que vous paierez';
+
+  @override
+  String get shipPayItem => 'Article';
+
+  @override
+  String get shipPayDelivery => 'Livraison';
+
+  @override
+  String get shipPayItemAgreed => 'Selon l’accord avec le vendeur';
+
+  @override
+  String get shipPayTotalDoor => 'Total à la livraison';
+
+  @override
+  String get shipPayDoorNote =>
+      'En espèces ou par MoMo au livreur, à l’arrivée. Rien à payer avant.';
+
+  @override
+  String get shipPayDoorNoteAgreed =>
+      'À la livraison, vous payez au livreur la livraison et le prix convenu avec le vendeur. Rien à payer avant.';
+
+  @override
+  String get shipPayDeliveryLater =>
+      'Le service confirme le prix de la livraison dans la discussion. Vous payez toujours l’article et la livraison ensemble, à l’arrivée.';
+
+  @override
+  String get shipWhenTitle => 'Quand vous payez';
+
+  @override
+  String get shipWhenNow => 'Maintenant : rien à payer';
+
+  @override
+  String get shipWhenPickup =>
+      'Enlèvement : le livreur le récupère chez le vendeur';
+
+  @override
+  String shipWhenDoor(String amount) {
+    return 'À la livraison : vous payez $amount et vérifiez l’article';
+  }
+
+  @override
+  String get shipWhenDoorAgreed =>
+      'À la livraison : vous payez la livraison et l’article, puis vous le vérifiez';
+
+  @override
+  String shipConfirmPayDoor(String amount) {
+    return 'Confirmer · payer $amount à la livraison';
+  }
+
+  @override
+  String get photoEditorApplyCrop => 'Recadrer';
+
+  @override
+  String get photoEditorRotateLeft => 'Pivoter à gauche';
+
+  @override
+  String get photoEditorRotateRight => 'Pivoter à droite';
+
+  @override
+  String get photoEditorAspectFree => 'Libre';
+
+  @override
+  String get photoEditorAspectSquare => 'Carré';
+
+  @override
+  String get photoEditorReset => 'Réinitialiser';
+
+  @override
+  String get photoEditorBrightness => 'Luminosité';
+
+  @override
+  String get photoEditorContrast => 'Contraste';
+
+  @override
+  String get exampleCoverCaption =>
+      'Photo de couverture : un seul article, centré, fond clair et uni, lumière du jour.';
+
+  @override
+  String get shipPayItemDirect => 'Payé directement au vendeur';
+
+  @override
+  String get shipPayCashFee => 'Frais d’encaissement';
+
+  @override
+  String get shipPayDirectNote =>
+      'Le livreur encaisse seulement la livraison. Payez le vendeur comme convenu avec lui. Mambanda ne peut pas rembourser un paiement fait hors de l’app.';
+
+  @override
+  String shipWhenDoorDeliveryOnly(String amount) {
+    return 'À la livraison : vous payez $amount pour la livraison';
+  }
+
+  @override
+  String get shipWayTitle => 'Comment voulez-vous payer l’article ?';
+
+  @override
+  String get shipWayDoor => 'À la livraison';
+
+  @override
+  String get shipWayDoorBody =>
+      'En espèces ou par MoMo au livreur. Mambanda paie le vendeur ensuite.';
+
+  @override
+  String get shipWayDirect => 'Je paie le vendeur directement';
+
+  @override
+  String get shipWayDirectBody =>
+      'Le livreur encaisse seulement la livraison. Mambanda ne peut pas rembourser un paiement fait hors de l’app.';
+
+  @override
+  String get payModeTitle => 'Être payé pour les livraisons';
+
+  @override
+  String get payModeHint =>
+      'Comment les acheteurs paient les articles qu’un livreur leur apporte';
+
+  @override
+  String get payModeNotSet =>
+      'Non défini : les acheteurs vous paient directement';
+
+  @override
+  String get payModeSelfShort => 'Les acheteurs vous paient directement';
+
+  @override
+  String payModeCollectsTo(String number) {
+    return 'Mambanda encaisse pour vous · versé au $number';
+  }
+
+  @override
+  String get payModeIntro =>
+      'Les acheteurs éloignés ne commandent que s’ils savent comment payer. Choisissez comment vous recevez votre argent quand un livreur apporte votre produit.';
+
+  @override
+  String get payModeCollect => 'Mambanda encaisse pour moi';
+
+  @override
+  String get payModeCollectBody =>
+      'Le livreur encaisse le prix de l’article chez l’acheteur. Mambanda vous l’envoie par mobile money sous 24 heures après la livraison.';
+
+  @override
+  String get payModeRecommended => 'Recommandé';
+
+  @override
+  String get payModeSelf => 'Je m’arrange moi-même';
+
+  @override
+  String get payModeSelfBody =>
+      'Les acheteurs vous paient directement, avant ou à l’enlèvement. Le livreur encaisse seulement la livraison. Moins d’acheteurs commanderont.';
+
+  @override
+  String get payModeNumberLabel => 'Numéro MTN MoMo ou Orange Money';
+
+  @override
+  String get payModeNumberHelp =>
+      'Où Mambanda envoie l’argent encaissé pour vous';
+
+  @override
+  String get payModeNumberKeep => 'Laissez vide pour garder ce numéro';
+
+  @override
+  String get payModeNameLabel => 'Nom du titulaire (facultatif)';
+
+  @override
+  String get payModeNumberRequired =>
+      'Saisissez le numéro que Mambanda doit payer';
+
+  @override
+  String get payModeNumberInvalid =>
+      'Ce n’est pas un numéro mobile MTN ou Orange';
+
+  @override
+  String get payModeSave => 'Enregistrer';
+
+  @override
+  String get payModeSaved => 'Paramètres de paiement enregistrés';
+
+  @override
+  String get payModeNudge =>
+      'Laissez Mambanda encaisser pour vous : les acheteurs pourront payer à la livraison';
+
+  @override
+  String get sellerDeliveriesTitle => 'Commandes à livrer';
+
+  @override
+  String get sellerDeliveriesHint =>
+      'Codes d’enlèvement et votre argent pour chaque livraison';
+
+  @override
+  String get sellerDeliveriesEmpty =>
+      'Aucune livraison depuis votre boutique pour l’instant. Quand un acheteur en réserve une, elle apparaît ici avec son code d’enlèvement.';
+
+  @override
+  String get sellerDeliveryDoorChip => '💵 L’acheteur paie à la livraison';
+
+  @override
+  String get sellerDeliveryDirectChip => '🤝 L’acheteur vous paie directement';
+
+  @override
+  String get sellerDeliveryCodeLabel =>
+      'Ne remettez l’article qu’au livreur qui montre ce code';
+
+  @override
+  String get sellerDeliveryItem => 'Prix de l’article';
+
+  @override
+  String get sellerDeliveryFee => 'Frais Mambanda';
+
+  @override
+  String get sellerDeliveryYouGet => 'Vous recevez';
+
+  @override
+  String get sellerDeliveryAfter => 'Versé sous 24 h après la livraison';
+
+  @override
+  String get sellerDeliveryDue => 'Livré : paiement en cours';
+
+  @override
+  String get sellerDeliveryPaid => 'Payé';
+
+  @override
+  String get sellerDeliveryCancelled => 'Non livré : rien n’est dû';
+
+  @override
+  String sellerDeliveryTo(String number) {
+    return 'au $number';
+  }
+
+  @override
+  String get sellerDeliveryNoCash => 'Ne prenez pas d’argent au livreur.';
+
+  @override
+  String get sellerDeliveryDirectNote =>
+      'L’acheteur vous paie directement. Assurez-vous d’être payé avant de remettre l’article.';
+
+  @override
+  String get exampleFeed => 'Dans le fil';
+
+  @override
+  String get exampleNoCover => 'Pas encore de photo de couverture';
 }

@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import 'ChatInboxScreen.dart';
 import 'DeliveryOptionsScreen.dart';
 import 'ShipmentsScreen.dart';
+import 'address/address_book_screen.dart';
 import '../theme/breakpoints.dart';
 
 /// The front door of the delivery service — the mockup's layout, with every
@@ -132,6 +133,16 @@ class _MabandaDeliveryHomeScreenState extends State<MabandaDeliveryHomeScreen> {
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const ShipmentsScreen()),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _MyShipmentsCard(
+                          icon: Icons.bookmark_outline,
+                          title: l10n.addrBookTitle,
+                          subtitle: l10n.addrBookSubtitle,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const AddressBookScreen()),
                           ),
                         ),
                       ],
@@ -305,8 +316,10 @@ class _CtaCard extends StatelessWidget {
 }
 
 class _MyShipmentsCard extends StatelessWidget {
-  const _MyShipmentsCard({required this.subtitle, required this.onTap});
+  const _MyShipmentsCard({required this.subtitle, required this.onTap, this.icon, this.title});
   final String subtitle;
+  final IconData? icon;
+  final String? title;
   final VoidCallback onTap;
 
   @override
@@ -328,14 +341,14 @@ class _MyShipmentsCard extends StatelessWidget {
                   color: _kLime.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.inventory_2_outlined, color: Colors.black87),
+                child: Icon(icon ?? Icons.inventory_2_outlined, color: Colors.black87),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.shipMyShipments,
+                    Text(title ?? l10n.shipMyShipments,
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
                     const SizedBox(height: 2),

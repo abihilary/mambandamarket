@@ -8263,6 +8263,960 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Boost'**
   String get sellerDashBoost;
+
+  /// No description provided for @addrPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place'**
+  String get addrPickTitle;
+
+  /// No description provided for @addrPickToTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should it go?'**
+  String get addrPickToTitle;
+
+  /// No description provided for @addrPickFromTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is it now?'**
+  String get addrPickFromTitle;
+
+  /// No description provided for @addrSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter, street or landmark'**
+  String get addrSearchHint;
+
+  /// No description provided for @addrUseMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get addrUseMyLocation;
+
+  /// No description provided for @addrLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding you…'**
+  String get addrLocating;
+
+  /// No description provided for @addrLocationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Search for the place instead.'**
+  String get addrLocationFailed;
+
+  /// No description provided for @addrSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved addresses'**
+  String get addrSaved;
+
+  /// No description provided for @addrNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try another spelling or a landmark nearby.'**
+  String get addrNoResults;
+
+  /// No description provided for @addrSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed? Suggest “{name}”'**
+  String addrSuggest(String name);
+
+  /// No description provided for @addrSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. We\'ll add it after a quick check.'**
+  String get addrSuggested;
+
+  /// No description provided for @addrMovePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to put the pin on the door'**
+  String get addrMovePin;
+
+  /// No description provided for @addrFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the place…'**
+  String get addrFinding;
+
+  /// No description provided for @addrStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street (optional)'**
+  String get addrStreet;
+
+  /// No description provided for @addrDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions for the rider'**
+  String get addrDetails;
+
+  /// No description provided for @addrDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind the Total station, blue gate'**
+  String get addrDetailsHint;
+
+  /// No description provided for @addrSaveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as'**
+  String get addrSaveAs;
+
+  /// No description provided for @addrHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get addrHome;
+
+  /// No description provided for @addrWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get addrWork;
+
+  /// No description provided for @addrShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get addrShop;
+
+  /// No description provided for @addrDontSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get addrDontSave;
+
+  /// No description provided for @addrUseThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this place'**
+  String get addrUseThis;
+
+  /// No description provided for @addrChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get addrChange;
+
+  /// No description provided for @addrBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My addresses'**
+  String get addrBookTitle;
+
+  /// No description provided for @addrBookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home, work and other places you send to'**
+  String get addrBookSubtitle;
+
+  /// No description provided for @addrAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an address'**
+  String get addrAdd;
+
+  /// No description provided for @addrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved addresses yet. Save Home or Work and delivery prices show in one tap.'**
+  String get addrEmpty;
+
+  /// No description provided for @addrDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get addrDefault;
+
+  /// No description provided for @addrMakeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Make default'**
+  String get addrMakeDefault;
+
+  /// No description provided for @addrEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get addrEdit;
+
+  /// No description provided for @addrDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get addrDelete;
+
+  /// No description provided for @addrDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this address?'**
+  String get addrDeleteConfirm;
+
+  /// No description provided for @addrCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get addrCancel;
+
+  /// No description provided for @addrSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the address. Try again.'**
+  String get addrSaveFailed;
+
+  /// No description provided for @addrShopPickupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop pickup address'**
+  String get addrShopPickupTitle;
+
+  /// No description provided for @addrShopPickupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where riders collect your orders'**
+  String get addrShopPickupHint;
+
+  /// No description provided for @addrShopPickupNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set: buyers only see your city'**
+  String get addrShopPickupNotSet;
+
+  /// No description provided for @addrShopPickupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup address saved'**
+  String get addrShopPickupSaved;
+
+  /// No description provided for @addrOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The map needs a connection. You can still search.'**
+  String get addrOffline;
+
+  /// No description provided for @shipFromShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s shop · {place}'**
+  String shipFromShop(String place);
+
+  /// No description provided for @shipFromSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'From the seller'**
+  String get shipFromSeller;
+
+  /// No description provided for @shipChooseTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where it goes'**
+  String get shipChooseTo;
+
+  /// No description provided for @shipChooseFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where it is'**
+  String get shipChooseFrom;
+
+  /// No description provided for @shipOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ways to send it'**
+  String get shipOptionsTitle;
+
+  /// No description provided for @shipOptionsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices are paid on delivery. The time is a promise from the carrier.'**
+  String get shipOptionsIntro;
+
+  /// No description provided for @shipBadgeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get shipBadgeRecommended;
+
+  /// No description provided for @shipBadgeCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest'**
+  String get shipBadgeCheapest;
+
+  /// No description provided for @shipBadgeFastest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get shipBadgeFastest;
+
+  /// No description provided for @shipBadgeSellerCourier.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s courier'**
+  String get shipBadgeSellerCourier;
+
+  /// No description provided for @shipDiscountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: −{amount}'**
+  String shipDiscountLine(String label, String amount);
+
+  /// No description provided for @shipItemLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} · {size}'**
+  String shipItemLine(String item, String size);
+
+  /// No description provided for @shipEditItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Change item or size'**
+  String get shipEditItem;
+
+  /// No description provided for @shipManualOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the desk for a price'**
+  String get shipManualOption;
+
+  /// No description provided for @shipNoPriceYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No instant price for this route yet. The desk replies in the chat, usually within the hour.'**
+  String get shipNoPriceYet;
+
+  /// No description provided for @shipReceiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who receives it'**
+  String get shipReceiverTitle;
+
+  /// No description provided for @shipReceiverNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver\'s name'**
+  String get shipReceiverNameLabel;
+
+  /// No description provided for @shipReceiverPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver\'s phone'**
+  String get shipReceiverPhoneLabel;
+
+  /// No description provided for @shipRiderDirectionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions for the rider'**
+  String get shipRiderDirectionsLabel;
+
+  /// No description provided for @shipRiderDirectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: gate colour, floor, a landmark nearby'**
+  String get shipRiderDirectionsHint;
+
+  /// No description provided for @shipSenderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who hands it over'**
+  String get shipSenderTitle;
+
+  /// No description provided for @shipSellerContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller\'s contact (optional)'**
+  String get shipSellerContactTitle;
+
+  /// No description provided for @shipPickupDirectionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions at pickup'**
+  String get shipPickupDirectionsLabel;
+
+  /// No description provided for @shipPickupDirectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: shop name, stall number, a landmark'**
+  String get shipPickupDirectionsHint;
+
+  /// No description provided for @shipDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivering to'**
+  String get shipDeliverTo;
+
+  /// No description provided for @shipPickUpFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Picking up from'**
+  String get shipPickUpFrom;
+
+  /// No description provided for @createPhotoTapToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a photo to crop, rotate or adjust it.'**
+  String get createPhotoTapToEdit;
+
+  /// No description provided for @createPhotoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit photo'**
+  String get createPhotoEdit;
+
+  /// No description provided for @createPhotoEditLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this photo for editing.'**
+  String get createPhotoEditLoadFailed;
+
+  /// No description provided for @createPhotoEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a photo to edit it. Hold and drag to reorder; the first one is the cover.'**
+  String get createPhotoEditHint;
+
+  /// No description provided for @createPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get createPreview;
+
+  /// No description provided for @createPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how buyers will see your listing.'**
+  String get createPreviewNote;
+
+  /// No description provided for @createPreviewBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to edit'**
+  String get createPreviewBack;
+
+  /// No description provided for @createPreviewPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get createPreviewPublish;
+
+  /// No description provided for @createShowExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me a good example'**
+  String get createShowExample;
+
+  /// No description provided for @exampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A good listing'**
+  String get exampleTitle;
+
+  /// No description provided for @exampleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What a strong listing in {category} looks like, next to yours.'**
+  String exampleIntro(String category);
+
+  /// No description provided for @exampleIntroGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'What a strong listing looks like, next to yours.'**
+  String get exampleIntroGeneric;
+
+  /// No description provided for @exampleGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get exampleGood;
+
+  /// No description provided for @exampleYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft'**
+  String get exampleYours;
+
+  /// No description provided for @exampleNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not filled in yet'**
+  String get exampleNotYet;
+
+  /// No description provided for @examplePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get examplePrice;
+
+  /// No description provided for @photoEditorCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop & rotate'**
+  String get photoEditorCrop;
+
+  /// No description provided for @photoEditorAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness & contrast'**
+  String get photoEditorAdjust;
+
+  /// No description provided for @photoEditorAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI editing'**
+  String get photoEditorAi;
+
+  /// No description provided for @photoEditorRemoveBg.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove background'**
+  String get photoEditorRemoveBg;
+
+  /// No description provided for @photoEditorEnhance.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhance'**
+  String get photoEditorEnhance;
+
+  /// No description provided for @photoEditorComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get photoEditorComingSoon;
+
+  /// No description provided for @photoEditorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use photo'**
+  String get photoEditorDone;
+
+  /// No description provided for @photoEditorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the edited photo.'**
+  String get photoEditorFailed;
+
+  /// No description provided for @shipPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'ll pay'**
+  String get shipPayTitle;
+
+  /// No description provided for @shipPayItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get shipPayItem;
+
+  /// No description provided for @shipPayDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get shipPayDelivery;
+
+  /// No description provided for @shipPayItemAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'As agreed with the seller'**
+  String get shipPayItemAgreed;
+
+  /// No description provided for @shipPayTotalDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Total at your door'**
+  String get shipPayTotalDoor;
+
+  /// No description provided for @shipPayDoorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or MoMo to the rider when it arrives. Nothing to pay before.'**
+  String get shipPayDoorNote;
+
+  /// No description provided for @shipPayDoorNoteAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'At your door you pay the rider the delivery plus the item price you agreed with the seller. Nothing to pay before.'**
+  String get shipPayDoorNoteAgreed;
+
+  /// No description provided for @shipPayDeliveryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The desk confirms the delivery price in the chat. You still pay the item and the delivery together at your door.'**
+  String get shipPayDeliveryLater;
+
+  /// No description provided for @shipWhenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you pay'**
+  String get shipWhenTitle;
+
+  /// No description provided for @shipWhenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: nothing to pay'**
+  String get shipWhenNow;
+
+  /// No description provided for @shipWhenPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup: the rider collects it from the seller'**
+  String get shipWhenPickup;
+
+  /// No description provided for @shipWhenDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'At your door: you pay {amount} and check the item'**
+  String shipWhenDoor(String amount);
+
+  /// No description provided for @shipWhenDoorAgreed.
+  ///
+  /// In en, this message translates to:
+  /// **'At your door: you pay the delivery and the item, then check it'**
+  String get shipWhenDoorAgreed;
+
+  /// No description provided for @shipConfirmPayDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm · pay {amount} at the door'**
+  String shipConfirmPayDoor(String amount);
+
+  /// No description provided for @photoEditorApplyCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get photoEditorApplyCrop;
+
+  /// No description provided for @photoEditorRotateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate left'**
+  String get photoEditorRotateLeft;
+
+  /// No description provided for @photoEditorRotateRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate right'**
+  String get photoEditorRotateRight;
+
+  /// No description provided for @photoEditorAspectFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get photoEditorAspectFree;
+
+  /// No description provided for @photoEditorAspectSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get photoEditorAspectSquare;
+
+  /// No description provided for @photoEditorReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get photoEditorReset;
+
+  /// No description provided for @photoEditorBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get photoEditorBrightness;
+
+  /// No description provided for @photoEditorContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get photoEditorContrast;
+
+  /// No description provided for @exampleCoverCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo: one item, centred, plain light background, daylight.'**
+  String get exampleCoverCaption;
+
+  /// No description provided for @shipPayItemDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to the seller directly'**
+  String get shipPayItemDirect;
+
+  /// No description provided for @shipPayCashFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash handling'**
+  String get shipPayCashFee;
+
+  /// No description provided for @shipPayDirectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider collects only the delivery. Pay the seller as you agreed with them. Mambanda can\'t refund money paid outside the app.'**
+  String get shipPayDirectNote;
+
+  /// No description provided for @shipWhenDoorDeliveryOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'At your door: you pay {amount} for the delivery'**
+  String shipWhenDoorDeliveryOnly(String amount);
+
+  /// No description provided for @shipWayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to pay for the item?'**
+  String get shipWayTitle;
+
+  /// No description provided for @shipWayDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'At the door'**
+  String get shipWayDoor;
+
+  /// No description provided for @shipWayDoorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash or MoMo to the rider. Mambanda pays the seller after.'**
+  String get shipWayDoorBody;
+
+  /// No description provided for @shipWayDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'I pay the seller directly'**
+  String get shipWayDirect;
+
+  /// No description provided for @shipWayDirectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider collects only the delivery. Mambanda can\'t refund money paid outside the app.'**
+  String get shipWayDirectBody;
+
+  /// No description provided for @payModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get paid for deliveries'**
+  String get payModeTitle;
+
+  /// No description provided for @payModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How buyers pay for items a rider brings them'**
+  String get payModeHint;
+
+  /// No description provided for @payModeNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set: buyers pay you directly'**
+  String get payModeNotSet;
+
+  /// No description provided for @payModeSelfShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers pay you directly'**
+  String get payModeSelfShort;
+
+  /// No description provided for @payModeCollectsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda collects for you · paid to {number}'**
+  String payModeCollectsTo(String number);
+
+  /// No description provided for @payModeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers far away can only order from you if they know how to pay. Choose how you get your money when a rider delivers your product.'**
+  String get payModeIntro;
+
+  /// No description provided for @payModeCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda collects for me'**
+  String get payModeCollect;
+
+  /// No description provided for @payModeCollectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The rider collects the item price at the buyer\'s door. Mambanda sends it to your mobile money within 24 hours of delivery.'**
+  String get payModeCollectBody;
+
+  /// No description provided for @payModeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get payModeRecommended;
+
+  /// No description provided for @payModeSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll arrange payment myself'**
+  String get payModeSelf;
+
+  /// No description provided for @payModeSelfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers pay you directly, before or at pickup. The rider collects only the delivery. Fewer buyers will order.'**
+  String get payModeSelfBody;
+
+  /// No description provided for @payModeNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MTN MoMo or Orange Money number'**
+  String get payModeNumberLabel;
+
+  /// No description provided for @payModeNumberHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Where Mambanda sends the money it collects for you'**
+  String get payModeNumberHelp;
+
+  /// No description provided for @payModeNumberKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep this number'**
+  String get payModeNumberKeep;
+
+  /// No description provided for @payModeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on the account (optional)'**
+  String get payModeNameLabel;
+
+  /// No description provided for @payModeNumberRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number Mambanda should pay'**
+  String get payModeNumberRequired;
+
+  /// No description provided for @payModeNumberInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t an MTN or Orange mobile number'**
+  String get payModeNumberInvalid;
+
+  /// No description provided for @payModeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get payModeSave;
+
+  /// No description provided for @payModeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment settings saved'**
+  String get payModeSaved;
+
+  /// No description provided for @payModeNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Mambanda collect for you so buyers can pay at the door'**
+  String get payModeNudge;
+
+  /// No description provided for @sellerDeliveriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery orders'**
+  String get sellerDeliveriesTitle;
+
+  /// No description provided for @sellerDeliveriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup codes and your money for each delivery'**
+  String get sellerDeliveriesHint;
+
+  /// No description provided for @sellerDeliveriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries from your shop yet. When a buyer books one, it appears here with its pickup code.'**
+  String get sellerDeliveriesEmpty;
+
+  /// No description provided for @sellerDeliveryDoorChip.
+  ///
+  /// In en, this message translates to:
+  /// **'💵 Buyer pays at the door'**
+  String get sellerDeliveryDoorChip;
+
+  /// No description provided for @sellerDeliveryDirectChip.
+  ///
+  /// In en, this message translates to:
+  /// **'🤝 Buyer pays you directly'**
+  String get sellerDeliveryDirectChip;
+
+  /// No description provided for @sellerDeliveryCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand the item only to the rider who shows this code'**
+  String get sellerDeliveryCodeLabel;
+
+  /// No description provided for @sellerDeliveryItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item price'**
+  String get sellerDeliveryItem;
+
+  /// No description provided for @sellerDeliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Mambanda fee'**
+  String get sellerDeliveryFee;
+
+  /// No description provided for @sellerDeliveryYouGet.
+  ///
+  /// In en, this message translates to:
+  /// **'You receive'**
+  String get sellerDeliveryYouGet;
+
+  /// No description provided for @sellerDeliveryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid within 24 h of delivery'**
+  String get sellerDeliveryAfter;
+
+  /// No description provided for @sellerDeliveryDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered: payment on its way'**
+  String get sellerDeliveryDue;
+
+  /// No description provided for @sellerDeliveryPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get sellerDeliveryPaid;
+
+  /// No description provided for @sellerDeliveryCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not delivered: nothing is owed'**
+  String get sellerDeliveryCancelled;
+
+  /// No description provided for @sellerDeliveryTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to {number}'**
+  String sellerDeliveryTo(String number);
+
+  /// No description provided for @sellerDeliveryNoCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t take money from the rider.'**
+  String get sellerDeliveryNoCash;
+
+  /// No description provided for @sellerDeliveryDirectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer pays you directly. Make sure you\'re paid before you hand it over.'**
+  String get sellerDeliveryDirectNote;
+
+  /// No description provided for @exampleFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'In the feed'**
+  String get exampleFeed;
+
+  /// No description provided for @exampleNoCover.
+  ///
+  /// In en, this message translates to:
+  /// **'No cover photo yet'**
+  String get exampleNoCover;
 }
 
 class _AppLocalizationsDelegate
