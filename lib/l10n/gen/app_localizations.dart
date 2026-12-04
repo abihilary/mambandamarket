@@ -9217,6 +9217,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No cover photo yet'**
   String get exampleNoCover;
+
+  /// No description provided for @subLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the plans'**
+  String get subLoadError;
+
+  /// No description provided for @subUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid plans are coming soon'**
+  String get subUnavailableTitle;
+
+  /// No description provided for @subUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep selling with up to {count} active listings for free.'**
+  String subUnavailableBody(int count);
+
+  /// No description provided for @subContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get subContinue;
+
+  /// No description provided for @subContinueFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with the free plan'**
+  String get subContinueFree;
+
+  /// No description provided for @subMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get subMonthly;
+
+  /// No description provided for @subYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get subYearly;
+
+  /// No description provided for @subPricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String subPricePerMonth(String price);
+
+  /// No description provided for @subPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} a year, paid once'**
+  String subPerYear(String price);
+
+  /// No description provided for @subListingsUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active listings'**
+  String subListingsUpTo(int count);
+
+  /// No description provided for @subListingsUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active listings'**
+  String get subListingsUnlimited;
+
+  /// No description provided for @subFreeAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a plan: up to {count} active listings. You have {active} now.'**
+  String subFreeAllowance(int count, int active);
+
+  /// No description provided for @subCurrentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} until {date}'**
+  String subCurrentPlan(String plan, String date);
+
+  /// No description provided for @subCurrentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paying for the same plan adds time. Another plan replaces it from today.'**
+  String get subCurrentHint;
+
+  /// No description provided for @subPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price} with MTN MoMo'**
+  String subPay(String price);
+
+  /// No description provided for @subApproveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial *126# or open the MTN MoMo prompt and enter your PIN. Your plan starts the moment the payment clears.'**
+  String get subApproveBody;
+
+  /// No description provided for @subLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this screen: the plan starts either way, and you\'ll get a notification.'**
+  String get subLeave;
+
+  /// No description provided for @subDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} is on'**
+  String subDoneTitle(String plan);
+
+  /// No description provided for @subDoneUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs until {date}.'**
+  String subDoneUntil(String date);
+
+  /// No description provided for @subInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'A plan payment is already waiting for your approval on your phone.'**
+  String get subInProgress;
+
+  /// No description provided for @subUnavailableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid plans are not available right now. Try again later.'**
+  String get subUnavailableNow;
 }
 
 class _AppLocalizationsDelegate

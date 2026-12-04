@@ -80,7 +80,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => SubscriptionScreen(roleType: _selectedRole),
+            builder: (context) => SubscriptionScreen(roleType: _selectedRole, onboarding: true),
           ),
         );
         break;

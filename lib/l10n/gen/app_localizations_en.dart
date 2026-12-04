@@ -5286,4 +5286,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exampleNoCover => 'No cover photo yet';
+
+  @override
+  String get subLoadError => 'Couldn\'t load the plans';
+
+  @override
+  String get subUnavailableTitle => 'Paid plans are coming soon';
+
+  @override
+  String subUnavailableBody(int count) {
+    return 'You can keep selling with up to $count active listings for free.';
+  }
+
+  @override
+  String get subContinue => 'Continue';
+
+  @override
+  String get subContinueFree => 'Continue with the free plan';
+
+  @override
+  String get subMonthly => 'Monthly';
+
+  @override
+  String get subYearly => 'Yearly';
+
+  @override
+  String subPricePerMonth(String price) {
+    return '$price / month';
+  }
+
+  @override
+  String subPerYear(String price) {
+    return '$price a year, paid once';
+  }
+
+  @override
+  String subListingsUpTo(int count) {
+    return 'Up to $count active listings';
+  }
+
+  @override
+  String get subListingsUnlimited => 'Unlimited active listings';
+
+  @override
+  String subFreeAllowance(int count, int active) {
+    return 'Without a plan: up to $count active listings. You have $active now.';
+  }
+
+  @override
+  String subCurrentPlan(String plan, String date) {
+    return '$plan until $date';
+  }
+
+  @override
+  String get subCurrentHint =>
+      'Paying for the same plan adds time. Another plan replaces it from today.';
+
+  @override
+  String subPay(String price) {
+    return 'Pay $price with MTN MoMo';
+  }
+
+  @override
+  String get subApproveBody =>
+      'Dial *126# or open the MTN MoMo prompt and enter your PIN. Your plan starts the moment the payment clears.';
+
+  @override
+  String get subLeave =>
+      'You can leave this screen: the plan starts either way, and you\'ll get a notification.';
+
+  @override
+  String subDoneTitle(String plan) {
+    return '$plan is on';
+  }
+
+  @override
+  String subDoneUntil(String date) {
+    return 'Runs until $date.';
+  }
+
+  @override
+  String get subInProgress =>
+      'A plan payment is already waiting for your approval on your phone.';
+
+  @override
+  String get subUnavailableNow =>
+      'Paid plans are not available right now. Try again later.';
 }

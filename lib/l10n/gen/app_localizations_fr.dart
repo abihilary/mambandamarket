@@ -5365,4 +5365,90 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exampleNoCover => 'Pas encore de photo de couverture';
+
+  @override
+  String get subLoadError => 'Impossible de charger les formules';
+
+  @override
+  String get subUnavailableTitle => 'Les formules payantes arrivent bientôt';
+
+  @override
+  String subUnavailableBody(int count) {
+    return 'Vous pouvez continuer à vendre gratuitement avec jusqu’à $count annonces actives.';
+  }
+
+  @override
+  String get subContinue => 'Continuer';
+
+  @override
+  String get subContinueFree => 'Continuer avec la formule gratuite';
+
+  @override
+  String get subMonthly => 'Mensuel';
+
+  @override
+  String get subYearly => 'Annuel';
+
+  @override
+  String subPricePerMonth(String price) {
+    return '$price / mois';
+  }
+
+  @override
+  String subPerYear(String price) {
+    return '$price par an, payé en une fois';
+  }
+
+  @override
+  String subListingsUpTo(int count) {
+    return 'Jusqu’à $count annonces actives';
+  }
+
+  @override
+  String get subListingsUnlimited => 'Annonces actives illimitées';
+
+  @override
+  String subFreeAllowance(int count, int active) {
+    return 'Sans formule : jusqu’à $count annonces actives. Vous en avez $active.';
+  }
+
+  @override
+  String subCurrentPlan(String plan, String date) {
+    return '$plan jusqu’au $date';
+  }
+
+  @override
+  String get subCurrentHint =>
+      'Payer la même formule ajoute du temps. Une autre formule la remplace dès aujourd’hui.';
+
+  @override
+  String subPay(String price) {
+    return 'Payer $price avec MTN MoMo';
+  }
+
+  @override
+  String get subApproveBody =>
+      'Composez *126# ou ouvrez la demande MTN MoMo et saisissez votre code. Votre formule démarre dès que le paiement passe.';
+
+  @override
+  String get subLeave =>
+      'Vous pouvez quitter cet écran : la formule démarre quand même, et vous recevrez une notification.';
+
+  @override
+  String subDoneTitle(String plan) {
+    return '$plan est activé';
+  }
+
+  @override
+  String subDoneUntil(String date) {
+    return 'Valable jusqu’au $date.';
+  }
+
+  @override
+  String get subInProgress =>
+      'Un paiement de formule attend déjà votre validation sur votre téléphone.';
+
+  @override
+  String get subUnavailableNow =>
+      'Les formules payantes ne sont pas disponibles pour le moment. Réessayez plus tard.';
 }

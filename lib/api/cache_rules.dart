@@ -186,6 +186,8 @@ abstract final class CacheRules {
     // Coins: top-ups, conversion and boosts. Coin reads are never saved, and a
     // boost only changes how listings rank, not what any saved listing says.
     ('POST', RegExp(r'^/me/coins/(topups|convert|boosts)$'), WriteRule('coins', (_, _) {})),
+    // A plan payment changes /me (refreshed by the screen once it settles).
+    ('POST', RegExp(r'^/subscriptions/checkout$'), WriteRule('plan payment', (_, _) {})),
     ('POST', RegExp(r'^/me/coins/boosts/[^/]+/(pause|resume|extend)$'), WriteRule('boost action', (_, _) {})),
     ('POST', RegExp(r'^/shipping-requests$'), WriteRule('shipping create', (e, _) {
       _drop(_uids(e), exact: ['/shipping-requests']);

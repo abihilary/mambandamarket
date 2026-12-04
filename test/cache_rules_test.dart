@@ -57,7 +57,7 @@ void main() {
         ('POST', '/me/coins/boosts/x1/extend'),
         ('POST', '/shipping/quotes'), ('POST', '/carrier/book'), ('POST', '/me/addresses'),
         ('PATCH', '/me/addresses/x1'), ('DELETE', '/me/addresses/x1'), ('PUT', '/me/store/pickup-address'), ('PUT', '/me/store/delivery-payment'),
-        ('POST', '/places/proposals'),
+        ('POST', '/places/proposals'), ('POST', '/subscriptions/checkout'),
       ];
       final found = scan();
       for (final (method, path) in inventory) {
