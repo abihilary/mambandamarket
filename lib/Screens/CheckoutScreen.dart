@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import 'OrderDetailScreen.dart';
 import '../theme/breakpoints.dart';
 import '../api/open_link.dart';
+import '../api/mobile_money.dart';
 
 /// Buying a verified company's listing in-app.
 ///
@@ -236,7 +237,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           method: _method,
           phone: _momoController.text.trim(),
         );
-        awaitingMomo = payment.provider == 'mtn_momo';
+        awaitingMomo = mobileMoneyProviders.contains(payment.provider);
         final url = payment.redirectUrl;
         if (url != null && url.isNotEmpty) {
           final opened = await openExternal(Uri.parse(url), afterAwait: true);

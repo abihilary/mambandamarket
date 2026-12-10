@@ -5352,6 +5352,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Dial *126# or open the MTN MoMo prompt and enter your PIN. Your plan starts the moment the payment clears.';
 
   @override
+  String subPayOrange(String price) {
+    return 'Pay $price with Orange Money';
+  }
+
+  @override
+  String get subApproveBodyOrange =>
+      'Approve the Orange Money prompt on your phone with your PIN (or dial #150# and confirm the waiting payment). Your plan starts the moment the payment clears.';
+
+  @override
   String get subLeave =>
       'You can leave this screen: the plan starts either way, and you\'ll get a notification.';
 

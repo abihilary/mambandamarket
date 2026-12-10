@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../Components/safe_bottom.dart';
 import '../theme/breakpoints.dart';
 import '../api/open_link.dart';
+import '../api/mobile_money.dart';
 
 /// One purchase, from the buyer's side.
 ///
@@ -251,7 +252,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         method: choice.method,
         phone: choice.phone,
       );
-      if (payment.provider == 'mtn_momo') {
+      if (mobileMoneyProviders.contains(payment.provider)) {
         await _load();
         if (!mounted) return;
         setState(() => _busy = false);

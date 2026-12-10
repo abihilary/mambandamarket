@@ -7,6 +7,7 @@ import '../api/api_client.dart';
 import '../api/auth_service.dart';
 import '../api/models.dart' show formatPrice;
 import '../api/open_link.dart';
+import '../api/mobile_money.dart';
 import '../api/share_links.dart';
 import '../api/subscriptions.dart';
 import '../l10n/l10n.dart';
@@ -16,8 +17,9 @@ import '../theme/breakpoints.dart';
 ///
 /// This screen used to wait two seconds and carry on as if a payment had gone
 /// through. Now the plans, prices and the on/off switch come from the server,
-/// and paying is an MTN MoMo request the seller approves on their phone,
-/// polled the way a coins top-up is.
+/// and paying is a mobile money request (MTN MoMo or Orange Money, picked by
+/// the number's prefix) the seller approves on their phone, polled the way a
+/// coins top-up is.
 ///
 /// Two ways in:
 ///   * onboarding (after choosing a seller role): it ends by going on to the
@@ -59,6 +61,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   int _polls = 0;
 
   bool get _onboarding => widget.onboarding ?? !Navigator.of(context).canPop();
+
+  /// The server routes by prefix too; this only names the right operator.
+  bool get _orange => mobileMoneyOperator(_number.text) == 'orange_money';
 
   @override
   void initState() {
@@ -126,6 +131,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         plan: plan.key,
         annual: _annual,
         msisdn: _number.text.trim(),
+        method: _orange ? 'orange_money' : 'mtn_momo',
       );
       if (!mounted) return;
       setState(() {
@@ -164,7 +170,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     }
   }
 
-  /// Every 3 s for the first minute, then every 10 s. The server asks MTN on
+  /// Every 3 s for the first minute, then every 10 s. The server asks the operator on
   /// each poll, so this is also what settles it when the callback is slow.
   void _startPolling() {
     _poll?.cancel();
@@ -312,6 +318,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               const SizedBox(height: 20),
               TextField(
                 controller: _number,
+                // Rebuild so the button names the operator the number belongs to.
+                onChanged: (_) => setState(() {}),
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumber],
                 decoration: InputDecoration(
@@ -358,7 +366,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
                   child: _sending
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                      : Text(plan == null ? l10n.subSelectPlan : l10n.subPay(formatPrice(plan.priceFor(annual: _annual)))),
+                      : Text(plan == null
+                          ? l10n.subSelectPlan
+                          : (_orange ? l10n.subPayOrange : l10n.subPay)(formatPrice(plan.priceFor(annual: _annual)))),
                 ),
               ),
               if (_onboarding)
@@ -385,7 +395,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         Text(l10n.topUpApproveTitle,
             textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
-        Text(l10n.subApproveBody, textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
+        Text(_orange ? l10n.subApproveBodyOrange : l10n.subApproveBody, textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
         const SizedBox(height: 18),
         Text(l10n.subLeave, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
         const SizedBox(height: 18),

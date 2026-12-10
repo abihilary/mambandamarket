@@ -5431,6 +5431,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Composez *126# ou ouvrez la demande MTN MoMo et saisissez votre code. Votre formule démarre dès que le paiement passe.';
 
   @override
+  String subPayOrange(String price) {
+    return 'Payer $price avec Orange Money';
+  }
+
+  @override
+  String get subApproveBodyOrange =>
+      'Validez la demande Orange Money sur votre téléphone avec votre code (ou composez #150# et confirmez le paiement en attente). Votre formule démarre dès que le paiement passe.';
+
+  @override
   String get subLeave =>
       'Vous pouvez quitter cet écran : la formule démarre quand même, et vous recevrez une notification.';
 

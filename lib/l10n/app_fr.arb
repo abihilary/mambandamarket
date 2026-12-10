@@ -2094,6 +2094,8 @@
   "subCurrentHint": "Payer la même formule ajoute du temps. Une autre formule la remplace dès aujourd’hui.",
   "subPay": "Payer {price} avec MTN MoMo",
   "subApproveBody": "Composez *126# ou ouvrez la demande MTN MoMo et saisissez votre code. Votre formule démarre dès que le paiement passe.",
+  "subPayOrange": "Payer {price} avec Orange Money",
+  "subApproveBodyOrange": "Validez la demande Orange Money sur votre téléphone avec votre code (ou composez #150# et confirmez le paiement en attente). Votre formule démarre dès que le paiement passe.",
   "subLeave": "Vous pouvez quitter cet écran : la formule démarre quand même, et vous recevrez une notification.",
   "subDoneTitle": "{plan} est activé",
   "subDoneUntil": "Valable jusqu’au {date}.",

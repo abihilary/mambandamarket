@@ -1565,7 +1565,7 @@ class OrdersRepository {
   /// without one the processor pushes a prompt to [phone] and the order stays
   /// pending until the webhook confirms it. Either way the client must not
   /// treat "started" as "paid".
-  Future<({String status, String? redirectUrl})> pay(
+  Future<({String status, String? redirectUrl, String? provider})> pay(
     String id, {
     required String provider,
     String? method,
@@ -1580,25 +1580,27 @@ class OrdersRepository {
     return (
       status: payment?['status']?.toString() ?? 'pending',
       redirectUrl: json['redirect_url']?.toString(),
+      provider: payment?['provider']?.toString(),
     );
   }
 
   /// Pays with a mobile-money wallet, picking the processor for it.
   ///
-  /// MTN goes straight to MTN MoMo (`mtn_momo`): the buyer gets the USSD prompt
-  /// and [refreshPayment] reports the outcome. If the server has no MTN keys
+  /// Both wallets go straight to their operator (`mtn_momo`, `orange_money`):
+  /// the buyer gets the USSD prompt and [refreshPayment] reports the outcome.
+  /// The server routes by the number's prefix, so the provider it actually
+  /// used comes back in the payment. If the server cannot take that wallet
   /// yet (`provider_not_configured`) it falls back to Campay, which fronts
-  /// both wallets — so the app works before and after MoMo is switched on.
-  /// Orange Money always goes through Campay.
+  /// both — so the app keeps working before the operator keys are set.
   Future<({String status, String? redirectUrl, String provider})> payWallet(
     String id, {
     required String method,
     required String phone,
   }) async {
-    if (method == 'mtn_momo') {
+    if (method == 'mtn_momo' || method == 'orange_money') {
       try {
-        final r = await pay(id, provider: 'mtn_momo', method: method, phone: phone);
-        return (status: r.status, redirectUrl: r.redirectUrl, provider: 'mtn_momo');
+        final r = await pay(id, provider: method, method: method, phone: phone);
+        return (status: r.status, redirectUrl: r.redirectUrl, provider: r.provider ?? method);
       } on ApiException catch (e) {
         if (e.code != 'provider_not_configured') rethrow;
       }

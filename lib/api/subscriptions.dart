@@ -168,17 +168,19 @@ class SubscriptionsRepository {
     required String plan,
     required bool annual,
     required String msisdn,
+    String method = 'mtn_momo',
   }) async {
     final json = await _api.post('/subscriptions/checkout', {
       'plan': plan,
       'billing_cycle': annual ? 'annual' : 'monthly',
-      'method': 'mtn_momo',
+      // A hint: the server picks the operator from the number's prefix.
+      'method': method,
       'msisdn': msisdn,
     }) as Map<String, dynamic>;
     return SubCheckout.fromJson((json['checkout'] as Map).cast<String, dynamic>());
   }
 
-  /// Poll a payment. The server asks MTN on each call while it is pending.
+  /// Poll a payment. The server asks the operator on each call while it is pending.
   Future<({SubCheckout checkout, SubCurrent? current})> status(String id) async {
     final json = await _api.get('/subscriptions/checkouts/$id') as Map<String, dynamic>;
     return (

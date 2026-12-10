@@ -9314,6 +9314,18 @@ abstract class AppLocalizations {
   /// **'Dial *126# or open the MTN MoMo prompt and enter your PIN. Your plan starts the moment the payment clears.'**
   String get subApproveBody;
 
+  /// No description provided for @subPayOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price} with Orange Money'**
+  String subPayOrange(String price);
+
+  /// No description provided for @subApproveBodyOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the Orange Money prompt on your phone with your PIN (or dial #150# and confirm the waiting payment). Your plan starts the moment the payment clears.'**
+  String get subApproveBodyOrange;
+
   /// No description provided for @subLeave.
   ///
   /// In en, this message translates to:
